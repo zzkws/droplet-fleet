@@ -1,0 +1,28 @@
+{
+  "name": "waterdrop",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test:guidance": "node tests/guidance.mjs",
+    "test": "node tests/guidance.mjs && node tests/orbit-ccd.mjs && node tests/immunity.cjs && node tests/replay.mjs",
+    "test:replay": "node tests/replay.mjs",
+    "test:spacing": "node tests/ship-spacing.cjs",
+    "test:pilot": "node tests/auto-plan.mjs && node tests/auto-controls.cjs && node tests/auto-fullcheck.cjs",
+    "build:pilot": "node build.cjs --pilot",
+    "test:rush": "node tests/rush.cjs && node tests/rush.cjs --gl2 --form=7 --mouse",
+    "test:handover": "node tests/pilot-input.cjs && node tests/pilot-input.cjs --gl2",
+    "test:autoplay": "node tests/pilot-battle.cjs --direct --form=7",
+    "test:release": "node tests/formations.mjs && node tests/career.mjs && node tests/director.mjs && node tests/long-take.mjs",
+    "test:manual": "node tests/manual-input.cjs",
+    "test:cinema": "node tests/cinema.cjs && node tests/cinema.cjs --gl2"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

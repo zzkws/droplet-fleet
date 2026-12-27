@@ -1,0 +1,1555 @@
+const doctrines = [
+  ['昆仑', '中轴重甲', '福船的高艉和鱼鳞搭接变成阶梯重甲。舰桥采用封闭综合桅，七星伴月灯沿两舷展开。'],
+  [
+    '远星',
+    '舰载机投送',
+    '后置舰岛让出甲板，蓝灯标出弹射与回收区。四艘群岛级航母交替放飞舰载机，驱逐舰护航，补给舰维持出动。',
+  ],
+  [
+    '极昼',
+    '集群推进',
+    '阿芙乐尔号的三烟囱化作铜箍散热塔，两舷斜列储能舱形成锯齿侧影。多联推进舱推动交错梯队。',
+  ],
+  [
+    '王冠',
+    '远域指挥',
+    '胜利号的三层甲板化为舷窗与艉廊。远征级航母采用前后双岛、舷侧升降机和上翘磁轨。',
+  ],
+  ['晨曦', '高速包抄', '黎塞留号的前塔化为两座四联光学阵列。天穹级采用右前方舰岛和左舷斜角回收甲板。'],
+]
+const names = [
+  ['昆仑', '天山', '沧海', '惊雷', '玄鸟', '太仓'],
+  ['远星', '群岛', '雷鸣', '新月', '猎鹰', '拓荒者'],
+  ['极昼', '冰原', '暴风', '陨铁', '雨燕', '冻土'],
+  ['王冠', '远征', '城堡', '长弓', '游隼', '港湾'],
+  ['晨曦', '天穹', '白银', '疾风', '海燕', '丰饶'],
+]
+const paint = [0xc4d1d8, 0x859ab0, 0xaa9680, 0x74788b, 0xe3e9e9],
+  ink = 0x141e2b,
+  slate = 0x3a495d,
+  white = 0xe6ecf0
+const box = new T.BoxGeometry(),
+  cyl = new T.CylinderGeometry(0.5, 0.5, 1, 8).rotateZ(Math.PI / 2)
+const hull = new T.BufferGeometry()
+{
+  let verts = [],
+    idx = []
+  for (let x of [-0.5, 0.5])
+    for (let [y, z] of [
+      [0.5, 0.32],
+      [0.3, 0.5],
+      [-0.3, 0.5],
+      [-0.5, 0.32],
+      [-0.5, -0.32],
+      [-0.3, -0.5],
+      [0.3, -0.5],
+      [0.5, -0.32],
+    ])
+      verts.push(x, y, z)
+  for (let i = 0; i < 8; i++) {
+    let j = (i + 1) % 8
+    idx.push(i, j, i + 8, j, j + 8, i + 8)
+    if (i > 0 && i < 7) idx.push(0, i + 1, i, 8, i + 8, i + 9)
+  }
+  hull.setAttribute('position', new T.Float32BufferAttribute(verts, 3))
+  hull.setIndex(idx)
+}
+const batches = [],
+  dummy = new T.Object3D(),
+  zero = new T.Matrix4().makeScale(0, 0, 0)
+function batch(geo, lit = false) {
+  let b = { geo, lit, list: [] }
+  batches.push(b)
+  return b
+}
+// 发光面朝舰尾。八边形喷口只需正面，保留深色导流罩的立体侧壁。
+const plate = batch(hull.toNonIndexed()),
+  block = batch(box),
+  pipe = batch(cyl),
+  line = batch(box, true),
+  burn = batch(new T.CircleGeometry(0.5, 8).rotateY(-Math.PI / 2), true)
+plate.geo.computeVertexNormals()
+const stencil = batch(new T.PlaneGeometry(), true)
+const bowGeo = plate.geo.clone(),
+  bowVerts = bowGeo.attributes.position
+for (let j = 0; j < bowVerts.count; j++) {
+  if (bowVerts.getX(j) > 0) {
+    bowVerts.setY(j, bowVerts.getY(j) * 0.38)
+    bowVerts.setZ(j, bowVerts.getZ(j) * 0.62)
+  }
+}
+bowGeo.computeVertexNormals()
+const prow = batch(bowGeo)
+// 每片装甲按独立平面展开，斜切边保留完整纹理宽度。
+for (let g of [plate.geo, bowGeo]) {
+  let uv = []
+  for (let j = 0; j < g.attributes.position.count; j++) {
+    let i = hull.index.getX(j),
+      p = i % 8
+    if (j < 6 || Math.abs(g.attributes.normal.getX(j)) < 0.8)
+      uv.push(i < 8 ? 0 : 1, p % 2 ^ hull.index.getX(j - (j % 6)) % 2)
+    else uv.push(0.5 + hull.attributes.position.getZ(i), 0.5 + hull.attributes.position.getY(i))
+  }
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+}
+// 纯本地生成检修口、焊线、冷却栅和螺栓，不依赖外部纹理。
+function canvas(w,h) {
+  const c=document.createElement('canvas')
+  c.width=w
+  c.height=h
+  return c
+}
+
+function armorMap(seed, rows) {
+  const W=1024,H=512
+  const base=canvas(W,H), depth=canvas(W,H)
+  const color=base.getContext('2d'), relief=depth.getContext('2d')
+  // 舰距回放在无像素缓冲的 Node 环境中只读取几何。
+  if(!color.getImageData) return new T.CanvasTexture(base)
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+  const gray=v=>'rgb('+[v,v,v].join(',')+')'
+  function plate(x,y,w,h,f,z,cut=0) {
+    for(const ctx of [color,relief]) {
+      ctx.fillStyle=gray(ctx===color?f:z)
+      if(!cut)ctx.fillRect(x,y,w,h)
+      else{
+        ctx.beginPath()
+        ctx.moveTo(x+cut,y)
+        ctx.lineTo(x+w,y)
+        ctx.lineTo(x+w,y+h-cut)
+        ctx.lineTo(x+w-cut,y+h)
+        ctx.lineTo(x,y+h)
+        ctx.lineTo(x,y+cut)
+        ctx.closePath()
+        ctx.fill()
+      }
+    }
+  }
+  plate(0,0,W,H,60,39)
+  const rowCount=rows===3?6:8
+  for(let r=0;r<rowCount;r++){
+    const y=Math.round(H*r/rowCount), h=Math.round(H*(r+1)/rowCount)-y
+    for(let x=0;x<W;){
+      let w=Math.round(72+rand()*153)
+      if(W-x-w<65)w=W-x
+      const z=145+Math.round(12*rand()), cut=rand()<.65?5:1
+      const f=Math.round(207+rand()*46)
+      plate(x+1,y+1,w-2,h-2,139,z-46,cut)
+      plate(x+2,y+2,w-4,h-4,252,z+12,cut)
+      plate(x+3,y+3,w-6,h-6,f,z,cut)
+      const a=x+9, b=y+9, d=rand()
+      if(d<.17){
+        // 带两层边框的嵌入式换热片，端头留出锁座。
+        let l=Math.min(w-21,Math.round(45+66*rand()))
+        plate(a,b,l,h-19,114,z-43,5)
+        plate(a+2,b+2,l-4,h-23,57,z-67,4)
+        for(let u=5;u<l-6;u+=6){
+          plate(a+u,b+5,4,h-29,144,z-29)
+          plate(a+u,b+5,1,h-29,200,z-21)
+        }
+      } else if(d<.46){
+        const len=Math.round(w*.43)
+        plate(a,b,len,h-23,105,z-32,7)
+        plate(a+2,b+2,len-4,h-27,f-13,z+12,6)
+        plate(a+9,b+7,12,4,78,z-12)
+        for(let k of [0,1])plate(a+len-3,b+10+k*(h-50),6,7,185,z+35)
+      } else if(d<.72){
+        plate(a,b+3,w-19,2,132,z-22)
+        plate(a+7,b+5,w-34,1,255,z+9)
+        for(let j=0;j<3;j++)plate(a+4+j*7,b+11,4,7,119,z-28)
+      }
+      for(let j=6;j<=w-6;j+=24) {
+        for(let t of [6,h-7]){
+          plate(x+j,y+t,2.5,2.5,109,z-23)
+          plate(x+j+.5,y+t+.5,1.5,1.5,222,z+23)
+        }
+      }
+      if(rand()<.64){
+        // 维护标识采用短色块，在小尺寸 mip 层平滑消失。
+        plate(x+w-37,y+h-21,23,10,155,z)
+        for(let i=0;i<4;i++)plate(x+w-35+i*5,y+h-20,3,8,228,z)
+        for(let i=0;i<3;i++)plate(x+w-36,y+h-26-i*3,5+rand()*18,1.4,104,z)
+      }
+      for(let i=0;i<12;i++){
+        let u=x+4+rand()*(w-14), v=y+(i%2?h-6:2)+rand()*4
+        plate(u,v,rand()*7,.4+rand()*1.1,rand()>.35?250:123,z+19)
+      }
+      x+=w
+    }
+  }
+  const albedo=color.getImageData(0,0,W,H), a=albedo.data
+  const e=relief.getImageData(0,0,W,H).data
+  const normal=new Uint8Array(4*W*H), orm=new Uint8Array(normal.length)
+  for(let y=0;y<H;y++) {
+    let streak=0
+    for(let x=0;x<W;x++){
+      const i=4*(x+y*W), z=e[i]
+      const dx=(e[4*((x+W-1)%W+y*W)]-e[4*((x+1)%W+y*W)])*.0105
+      const dy=(e[4*(x+((y+1)%H)*W)]-e[4*(x+((y+H-1)%H)*W)])*.0105
+      const s=127/Math.sqrt(1+dx*dx+dy*dy)
+      normal[i]=128+dx*s
+      normal[i+1]=128+dy*s
+      normal[i+2]=128+s
+      normal[i+3]=255
+      const grit=rand()-.5
+      streak=.92*streak+grit
+      const wear=T.MathUtils.clamp((z-159)/32,0,1)
+      orm[i]=wear*255
+      orm[i+1]=T.MathUtils.clamp(122+(228-a[i])*.49+grit*31+streak*8-wear*60,63,235)
+      orm[i+2]=Math.min(245,72+wear*130+(255-a[i])*.23)
+      orm[i+3]=255
+      const value=a[i]+grit*13+streak*3.5
+      a[i]=value*.986
+      a[i+1]=value*.996
+      a[i+2]=value+1
+    }
+  }
+  color.putImageData(albedo,0,0)
+  function configure(t) {
+    t.wrapS=t.wrapT=T.RepeatWrapping
+    t.anisotropy=4
+    t.magFilter=T.LinearFilter
+    t.minFilter=T.LinearMipmapLinearFilter
+    t.generateMipmaps=t.needsUpdate=true
+    return t
+  }
+  function data(bytes){
+    const t=configure(new T.DataTexture(bytes,W,H))
+    t.flipY=true
+    return t
+  }
+  const map=configure(new T.CanvasTexture(base))
+  map.colorSpace=T.SRGBColorSpace
+  map.plating={normal:data(normal),orm:data(orm)}
+  return map
+}
+
+const decks = armorMap(89, 3),
+  armor = armorMap(1823, 2)
+// 单个窗带共用一份细分几何，窗格之间保留断面。
+function stripGeo(count) {
+  let g = new T.BufferGeometry(),
+    points = [],
+    indices = []
+  for (let j = 0; j < count; j++) {
+    let a = j / count - 0.5,
+      b = a + 0.61 / count,
+      q = 4 * j
+    points.push(a, -0.5, 0, b, -0.5, 0, b, 0.5, 0, a, 0.5, 0)
+    indices.push(q, q + 1, q + 2, q, q + 2, q + 3)
+  }
+  g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+  g.setIndex(indices)
+  g.computeVertexNormals()
+  return g
+}
+const ports = batch(stripGeo(11), true)
+const serialSegments = [
+  '012345',
+  '12',
+  '01643',
+  '01623',
+  '5612',
+  '05623',
+  '056423',
+  '012',
+  '0123456',
+  '015623',
+]
+const per = 60
+// 美国舰队专属。斜角回收甲板、后置舰岛与舰载机联队均为原创的太空化设计。
+// 飞行器共用一个批次；翼根、座舱底座、折翼和垂尾由三角面围成，沿 +X 朝前。
+// 甲板驻机与图鉴绕飞的小艇，保留原有座舱、尾灯的独立安装位。
+// 机翼截面经过折翼铰链后上翻，双垂尾与发动机整流罩分开封口。
+function usSkimmerGeometry() {
+  const g = new T.BufferGeometry()
+  const pos = [],
+    uv = [],
+    color = []
+  const deck = 0xe0edf7,
+    flank = 0x8299ad,
+    graphite = 0x304355,
+    caution = 0xf3bc57
+  function skin(rings, surface) {
+    const count = rings[0].length
+    function face(points, tint, hub) {
+      const a = V(...points[0]),
+        b = V(...points[1]),
+        c = V(...points[2])
+      const normal = b.sub(a).cross(c.sub(a)).normalize()
+      if (normal.dot(a.sub(hub)) < 0) points.reverse()
+      const col = new T.Color(tint)
+      for (let i = 1; i + 1 < points.length; i++) {
+        for (const [x, y, z] of [points[0], points[i], points[i + 1]]) {
+          pos.push(x, y, z)
+          if (Math.abs(normal.x) > 0.72) uv.push(z + 0.5, y + 0.28)
+          else uv.push(x + 0.5, Math.abs(normal.z) > 0.69 ? y + 0.29 : z + 0.5)
+          color.push(col.r, col.g, col.b)
+        }
+      }
+    }
+    for (let j = 1; j < rings.length; j++) {
+      const a = rings[j - 1],
+        b = rings[j],
+        hub = V()
+      for (const p of [...a, ...b]) hub.add(V(...p))
+      hub.multiplyScalar(0.5 / count)
+      for (let i = 0; i < count; i++) {
+        const next = (i + 1) % count
+        face([a[i], a[next], b[next], b[i]], surface(j, i), hub)
+      }
+      if (j === 1) face([...a], graphite, hub)
+      if (j === rings.length - 1) face([...b], flank, hub)
+    }
+  }
+  skin(
+    [
+      [-0.44, 0.113, 0.02, 0.094],
+      [-0.19, 0.135, 0, 0.114],
+      [0.034, 0.104, 0, 0.079],
+      [0.233, 0.091, 0.022, 0.052],
+      [0.5, 0.055, 0.047, 0.006],
+    ].map(([x, high, low, w]) => [
+      [x, high, 0],
+      [x, high * 0.74 + low * 0.26, w],
+      [x, high * 0.33 + low * 0.67, w],
+      [x, low, 0],
+      [x, high * 0.33 + low * 0.67, -w],
+      [x, high * 0.74 + low * 0.26, -w],
+    ]),
+    (j, i) => (i === 0 || i === 5 ? (j === 3 ? graphite : deck) : flank),
+  )
+  for (const s of [-1,1]) {
+    // 五边形喷管在尾部收口，入口嵌入机身和翼根。
+    skin(
+      [
+        [-0.473, 0.044, 0.071],
+        [-0.341, 0.061, 0.083],
+        [0.104, 0.034, 0.064],
+      ].map(([x, r, w]) =>
+        Array.from({ length: 5 }, (_, i) => [
+          x,
+          0.067 + r * Math.cos((i * 2 * Math.PI) / 5),
+          s * (w + r * Math.sin((i * 2 * Math.PI) / 5)),
+        ]),
+      ),
+      (j, i) => (j === 1 ? graphite : i === 4 || i === 0 ? deck : flank),
+    )
+    skin(
+      [
+        [0.069, 0.239, -0.376, 0.074, 0.036],
+        [0.298, -0.078, -0.343, 0.073, 0.022],
+        [0.354, -0.157, -0.344, 0.162, 0.013],
+      ].map(([w, x, back, y, t]) => [
+        [x, y, s * w],
+        [x + (back - x) * 0.21, y + t, s * w],
+        [back, y, s * w],
+        [back + 0.022, y - t * 0.38, s * w],
+      ]),
+      (j, i) => (i === 0 ? (j === 2 ? caution : flank) : i === 1 ? deck : flank),
+    )
+    skin(
+      [
+        [
+          [-0.42, 0.068, s * 0.103],
+          [-0.18, 0.068, s * 0.103],
+          [-0.37, 0.068, s * 0.141],
+        ],
+        [
+          [-0.492, 0.274, s * 0.175],
+          [-0.418, 0.274, s * 0.175],
+          [-0.48, 0.274, s * 0.187],
+        ],
+      ],
+      (j, i) => (i === 0 ? flank : graphite),
+    )
+    // 外倾尾翼的变色端帽略低于垂尾上限。
+    skin(
+      [
+        [
+          [-0.493, 0.27, s * 0.174],
+          [-0.41, 0.27, s * 0.174],
+          [-0.48, 0.27, s * 0.189],
+        ],
+        [
+          [-0.5, 0.288, s * 0.179],
+          [-0.434, 0.288, s * 0.179],
+          [-0.483, 0.288, s * 0.189],
+        ],
+      ],
+      () => caution,
+    )
+  }
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  g.setAttribute('color', new T.Float32BufferAttribute(color, 3))
+  g.computeVertexNormals()
+  return g
+}
+function usSkimmer(part, x, y, z, angle, length) {
+  const jet = (usSkimmer.meshBatch ??= batch(usSkimmerGeometry()))
+  const c = Math.cos(angle),
+    s = Math.sin(angle)
+  part(jet, x, y, z, length, length, length, 0xdfeafa, angle)
+  part(
+    prow,
+    x + 0.12 * c * length,
+    y + 0.11 * length,
+    z - 0.12 * s * length,
+    length * 0.29,
+    length * 0.1,
+    length * 0.102,
+    0x122a41,
+    angle,
+  )
+  part(
+    line,
+    x - 0.45 * c * length,
+    y + 0.067 * length,
+    z + 0.45 * s * length,
+    length * 0.027,
+    length * 0.054,
+    length * 0.185,
+    0xffb554,
+    angle,
+  )
+}
+function usFlightGroup(k, part, body, base, dark, accent) {
+  const carrier = k < 2,
+    amber = 0xffbc4a
+  // 舷号与上层甲板的外缘齐平。护航舰收窄中段，舰艏保留蓝灰色舷肩。
+  for (const side of [-1, 1]) {
+    const rot = side > 0 ? 0 : Math.PI
+    if (carrier) {
+      body(-0.015, 0.066, side * 0.134, 0.87, 0.048, 0.122, base)
+      part(block, -0.02, 0.092, side * 0.134, 0.845, 0.007, 0.112, ink)
+      part(block, -0.076, 0.066, side * 0.195, 0.696, 0.027, 0.004, ink)
+      part(ports, -0.076, 0.066, side * 0.1975, 0.671, 0.006, 0.001, accent, rot)
+      part(prow, -0.209, 0.025, side * 0.13, 0.43, 0.049, 0.097, slate)
+      body(0.209, 0.022, side * 0.123, 0.331, 0.052, 0.105, dark)
+      // 左舷贯通回收区与右舷舰艏弹射区。分离的导轨、路肩和信号条避免大面积发光。
+      const x = side > 0 ? 0.168 : -0.02,
+        length = side > 0 ? 0.452 : 0.818
+      for (const s of [-1, 1])
+        part(block, x, 0.0962, side * 0.134 + s * 0.044, length, 0.0012, 0.003, white)
+      part(line, x, 0.0964, side * 0.13, length, 0.0012, 0.0032, accent)
+      for (let j = 0; j < 7; j++)
+        part(
+          block,
+          x + (length * (j - 3)) / 7,
+          0.0967,
+          side * 0.138,
+          length * 0.073,
+          0.0013,
+          0.004,
+          white,
+        )
+      for (let j = 0; j < 4; j++)
+        part(block, 0.336 + j * 0.016, 0.0968, side * 0.163, 0.0065, 0.0016, 0.022, amber)
+      if (side < 0) {
+        for (let j = 0; j < 3; j++)
+          part(block, -0.36 + j * 0.026, 0.098, -0.134, 0.004, 0.002, 0.084, base, 0.075)
+      }
+      if (side > 0) {
+        // 舰岛后侧预留救援机驻泊框，边角灯与舰艏导轨区分。
+        for (const sign of [-1, 1]) {
+          part(block, -0.353, 0.097, 0.135 + sign * 0.036, 0.119, 0.002, 0.003, amber)
+          part(block, -0.353 + sign * 0.059, 0.097, 0.135, 0.003, 0.002, 0.075, amber)
+          part(block, -0.353 + sign * 0.017, 0.097, 0.135, 0.006, 0.002, 0.044, white)
+        }
+        part(block, -0.353, 0.097, 0.135, 0.034, 0.002, 0.006, white)
+      }
+      if (k === 1) {
+        // 群岛级的侧向升降台连通两层机库。两翼一升一降。
+        for (const offset of [-0.315, 0.056]) {
+          const y = offset * side > 0 ? 0.089 : 0.041
+          body(offset, y - 0.007, side * 0.226, 0.121, 0.016, 0.081, slate)
+          part(block, offset, y + 0.002, side * 0.226, 0.111, 0.004, 0.072, ink)
+          part(line, offset, y + 0.002, side * 0.267, 0.108, 0.003, 0.003, accent)
+          for (const t of [-1, 1])
+            part(block, offset + t * 0.057, 0.053, side * 0.203, 0.009, 0.08, 0.013, amber)
+          usSkimmer(part, offset, y + 0.005, side * 0.225, -side * 0.27, 0.079)
+        }
+      }
+    } else {
+      body(0.302, 0.058, side * 0.132, 0.176, 0.067, 0.125, base)
+      part(prow, 0.412, 0.059, side * 0.125, 0.082, 0.06, 0.109, dark, side * 0.38)
+      part(line, 0.299, 0.093, side * 0.137, 0.143, 0.004, 0.009, accent)
+      body(0.056, 0.027, side * 0.111, 0.351, 0.071, 0.093, dark)
+      part(ports, 0.058, 0.025, side * 0.159, 0.304, 0.007, 0.001, accent, rot)
+      if (k === 5) {
+        // 货运桁架越过通用补给舱，琥珀色起吊装置伸向两舷。
+        for (let j = 0; j < 3; j++) {
+          const x = -0.304 + j * 0.296
+          part(block, x, 0.086, side * 0.169, 0.02, 0.113, 0.022, base)
+          part(block, x, 0.143, side * 0.121, 0.02, 0.016, 0.242, amber)
+          part(line, x, 0.131, side * 0.236, 0.015, 0.01, 0.01, accent)
+        }
+      } else {
+        // 护航舰后甲板向两侧展开，巡洋舰加长起降区，驱逐舰配前置阵列，护卫舰只留短坞。
+        const length = [0, 0, 0.372, 0.266, 0.203][k],
+          x = -0.431 + length * 0.5
+        body(x, 0.058, side * 0.125, length, 0.053, 0.101, base)
+        part(block, x, 0.086, side * 0.125, length - 0.01, 0.006, 0.092, ink)
+        part(line, x, 0.09, side * 0.157, length - 0.021, 0.002, 0.004, accent)
+        part(block, x, 0.09, side * 0.093, length - 0.021, 0.002, 0.004, white)
+        for (let j = 0; j < k; j++)
+          part(block, -0.408 + 0.022 * j, 0.091, side * 0.126, 0.009, 0.003, 0.042, j ? white : amber)
+        if (k === 2 && side > 0) usSkimmer(part, -0.217, 0.091, 0.126, 0, 0.098)
+        if (k === 3)
+          for (let j = 0; j < 3; j++) {
+            part(plate, -0.025 + 0.068 * j, 0.069, side * 0.116, 0.057, 0.019, 0.063, slate)
+            part(block, -0.025 + 0.068 * j, 0.08, side * 0.116, 0.041, 0.003, 0.049, ink)
+          }
+      }
+    }
+  }
+  // +X 舰艏，+Y 上方，+Z 为右舷。舰岛取自护航舰的低矮传感塔，航母整体向外后移。
+  const x = carrier ? -0.19 : k === 5 ? -0.174 : -0.088,
+    z = carrier ? 0.148 : k === 2 ? -0.058 : 0.052,
+    y = carrier ? 0.096 : 0.072
+  body(x, y + 0.027, z, 0.149, 0.076, 0.077, slate)
+  part(prow, x + 0.014, y + 0.055, z, 0.158, 0.053, 0.087, base)
+  part(plate, x + 0.007, y + 0.076, z, 0.154, 0.019, 0.09, ink)
+  part(plate, x + 0.005, y + 0.09, z, 0.159, 0.011, 0.094, white)
+  for (const side of [-1, 1]) {
+    part(
+      ports,
+      x + 0.007,
+      y + 0.076,
+      z + 0.046 * side,
+      0.138,
+      0.006,
+      0.001,
+      accent,
+      side > 0 ? 0 : Math.PI,
+    )
+    part(block, x - 0.028, y + 0.039, z + 0.044 * side, 0.04, 0.034, 0.004, ink)
+    part(block, x - 0.028, y + 0.039, z + 0.047 * side, 0.035, 0.029, 0.003, 0xaec4d7)
+  }
+  part(plate, x - 0.018, y + 0.108, z, 0.056, 0.026, 0.05, dark)
+  part(block, x - 0.019, y + 0.137, z, 0.009, 0.044, 0.009, slate)
+  part(block, x - 0.019, y + 0.153, z, 0.013, 0.011, 0.069, white)
+  part(line, x - 0.019, y + 0.163, z, 0.006, 0.006, 0.006, accent)
+}
+// 远星级旗舰的两翼分工不同。右舷为向外偏转的斜角回收甲板，左舷为直通弹射轨。
+function usOutrigger(side, part, body, base, dark, accent) {
+  const angle = side > 0 ? -0.106 : 0,
+    c = Math.cos(angle),
+    s = Math.sin(angle),
+    px = side > 0 ? -0.022 : 0.053,
+    pz = side > 0 ? 0.354 : -0.339
+  function runway(b, u, y, v, w, h, d, col, solid = false) {
+    part(b, px + u * c + v * s, y, pz - u * s + v * c, w, h, d, col, angle, solid)
+  }
+  // 分段构造斜甲板碰撞体，降低对空隙的误判。
+  for (let j = 0; j < 8; j++) {
+    const u = -0.3192 + j * 0.0912
+    runway(plate, u, 0.026, 0, 0.0912, 0.039, 0.117, j % 3 ? base : dark, true)
+    runway(line, u, 0.029, side * 0.059, 0.059, 0.0045, 0.003, accent)
+    runway(block, u, 0.052, -0.006, 0.045, 0.0016, 0.003, white)
+    if (j === 2 || j === 5) {
+      const z = Math.abs(pz - u * s)
+      body(px + u * c, 0.008, (side * (z + 0.175)) / 2, 0.061, 0.049, z - 0.168, slate)
+    }
+  }
+  runway(block, 0, 0.047, 0, 0.728, 0.007, 0.105, ink)
+  runway(prow, 0.399, 0.025, 0, 0.075, 0.041, 0.114, dark)
+  runway(line, 0, 0.052, 0, 0.711, 0.002, 0.003, accent)
+  for (const t of [-1, 1]) {
+    runway(block, 0, 0.052, t * 0.043, 0.717, 0.002, 0.004, white)
+    for (let j = 0; j < 5; j++)
+      runway(block, -0.341 + j * 0.012, 0.052, t * 0.028, 0.005, 0.002, 0.02, 0xffbd4d)
+  }
+  // 外舷机库与驻机平台。机体与舰体共享实例化、断裂、重开逻辑，不独立计分。
+  body(-0.127, -0.004, side * 0.179, 0.593, 0.083, 0.146, slate)
+  part(plate, -0.122, 0.043, side * 0.224, 0.603, 0.023, 0.076, base)
+  part(block, -0.122, 0.056, side * 0.224, 0.589, 0.005, 0.07, ink)
+  for (let j = 0; j < 6; j++) {
+    const x = -0.366 + j * 0.097
+    part(block, x, -0.001, side * 0.253, 0.086, 0.039, 0.004, ink)
+    part(line, x, 0.014, side * 0.256, 0.066, 0.005, 0.004, accent)
+    part(block, x, 0.059, side * 0.224, 0.086, 0.003, 0.061, j % 3 ? slate : dark)
+    if (j > 1 || side < 0) usSkimmer(part, x, 0.061, side * 0.224, -0.19 * side, 0.072)
+  }
+  usSkimmer(part, px + 0.149 * c, 0.054, pz - 0.149 * s, angle, 0.084)
+}
+function ship(n, i, pos, k) {
+  const L = [248, 178, 124, 94, 63, 110][k],
+    base = paint[n],
+    accent = colors[n],
+    dark = [0x932d25, 0x224e77, 0x713d26, 0x413c66, 0x266160][n]
+  let h = {
+    n,
+    k,
+    pos,
+    L,
+    i,
+    name: nations[n] + ' · ' + names[n][k] + '级' + types[k] + ' ' + (101 + i),
+    parts: [],
+    bounds: [],
+    alive: true,
+  }
+  ships.push(h)
+  function part(b, x, y, z, w, a, d, col = base, tilt = 0, solid = false) {
+    dummy.position.set(x * L, y * L, z * L).add(pos)
+    dummy.rotation.set(0, tilt, 0)
+    dummy.scale.set(w * L, a * L, d * L)
+    dummy.updateMatrix()
+    let item = { m: dummy.matrix.clone(), col, b, id: b.list.length, x }
+    b.list.push(item)
+    h.parts.push(item)
+    if (solid) {
+      let half = V(w, a, d).multiplyScalar(L * 0.5)
+      h.bounds.push(new T.Box3(dummy.position.clone().sub(half), dummy.position.clone().add(half)))
+    }
+  }
+  const body = (x, y, z, w, a, d, col) => part(plate, x, y, z, w, a, d, col, 0, true)
+  function lettering(sign, z) {
+    let rot = sign > 0 ? 0 : Math.PI
+    let cx = n === 1 ? 0.327 : 0.411,
+      cy = n === 1 ? 0.066 : -0.005
+    part(block, cx, cy, z * sign, 0.106, 0.045, 0.004, ink)
+    for (let [idx, digit] of [...String(101 + i)].entries()) {
+      let x = cx + sign * (idx - 1) * 0.025
+      for (let segment of serialSegments[digit]) {
+        let [u, v] = [
+          [0, 2],
+          [1, 1],
+          [1, -1],
+          [0, -2],
+          [-1, -1],
+          [-1, 1],
+          [0, 0],
+        ][segment]
+        part(
+          stencil,
+          x + sign * u * 0.008,
+          cy + v * 0.0076,
+          (z + 0.0025) * sign,
+          u ? 0.0035 : 0.015,
+          u ? 0.014 : 0.0035,
+          0.001,
+          white,
+          rot,
+        )
+      }
+    }
+  }
+  body(-0.04, 0, 0, 0.87, 0.105, 0.145, ink)
+  body(-0.15, -0.049, 0, 0.57, 0.061, 0.163, slate)
+  body(0.115, 0, 0, 0.47, 0.135, 0.158, base)
+  part(plate, -0.268, 0.054, 0, 0.29, 0.052, 0.135, slate)
+  for (let j = 0; j < 7; j++) {
+    let x = -0.39 + j * 0.115
+    part(plate, x, 0.061, 0, 0.106, 0.024, 0.149, j % 4 ? base : dark)
+    if (k === 5) part(block, x, 0.076, 0, 0.039, 0.013, 0.138, 0xe6aa51)
+  }
+  for (let sign of [-1, 1]) {
+    let rot = sign > 0 ? 0 : Math.PI
+    part(block, -0.057, -0.035, 0.08 * sign, 0.768, 0.05, 0.014, ink)
+    for (let j = 0; j < 3; j++)
+      part(
+        ports,
+        -0.315 + j * 0.255,
+        -0.038,
+        0.0875 * sign,
+        0.203,
+        0.004,
+        0.001,
+        j === 1 ? accent : 0xfdebc7,
+        rot,
+      )
+    part(prow, 0.22, -0.061, 0.054 * sign, 0.35, 0.053, 0.063, slate)
+    lettering(sign, [0.099, 0.197, 0.072, 0.072, 0.134][n])
+  }
+  // 舰艏、舰岛、主散热翼
+  if (n !== 4) body(0.404, 0, 0, 0.184, n === 0 ? 0.164 : 0.108, n === 0 ? 0.198 : 0.144, base)
+  if (n === 0) {
+    // 福船高艉和尖底化作后掠热盾与腹部龙骨。小舰的舷甲较窄。
+    const brass = 0xe0ae52,
+      flank = k === 4 ? 0.108 : 0.12,
+      stern = [0.165, 0.108, 0.142, 0.116, 0.094, 0.125][k]
+    body(-0.25, -0.082, 0, 0.321, 0.057, 0.087, dark)
+    part(prow, -0.185, -0.115, 0, 0.369, 0.045, 0.044, slate)
+    part(prow, 0.392, -0.072, 0, 0.197, 0.07, 0.106, dark)
+    // 舰艏中央的竖向舱门与两列光学观察窗。
+    part(plate, 0.493, 0, 0, 0.012, 0.128, 0.087, slate)
+    part(block, 0.498, 0, 0, 0.005, 0.109, 0.042, ink)
+    for (let j = 0; j < 4; j++)
+      part(block, 0.501, -0.037 + j * 0.024, 0, 0.004, 0.013, 0.033, j === 3 ? brass : base)
+    // 封闭式锥形桅罩。将已有的收尖舰艏竖放，复用原实例批次。
+    function mast(x, y, height, width, depth, col) {
+      part(prow, x, y, 0, height, width, depth, col)
+      dummy.rotation.z = Math.PI / 2
+      dummy.updateMatrix()
+      h.parts[h.parts.length - 1].m.copy(dummy.matrix)
+      // 将上窄下宽的桅罩分为两段，避免射线从两侧掠过时触发整块包围盒。
+      for (let upper of [0, 1]) {
+        const center = V(x, y + (upper - 0.5) * height * 0.5, 0)
+          .multiplyScalar(L)
+          .add(pos)
+        const half = V(
+          width * (upper ? 0.27 : 0.42),
+          height * 0.25,
+          depth * (upper ? 0.36 : 0.45),
+        ).multiplyScalar(L)
+        h.bounds.push(new T.Box3(center.clone().sub(half), center.clone().add(half)))
+      }
+    }
+    mast(-0.187, 0.149, 0.143, 0.145, 0.114, base)
+    part(plate, -0.187, 0.206, 0, 0.081, 0.016, 0.083, ink)
+    part(plate, -0.187, 0.218, 0, 0.068, 0.01, 0.082, base)
+    part(line, -0.187, 0.207, 0, 0.084, 0.004, 0.085, accent)
+    if (k === 0) {
+      mast(-0.092, 0.239, 0.084, 0.136, 0.136, slate)
+      part(plate, -0.092, 0.263, 0, 0.085, 0.013, 0.104, slate)
+      part(plate, -0.092, 0.279, 0, 0.069, 0.015, 0.104, ink)
+      part(plate, -0.092, 0.29, 0, 0.064, 0.009, 0.099, brass)
+      part(line, -0.092, 0.278, 0, 0.073, 0.004, 0.106, accent)
+    }
+    if (k === 1) {
+      // 天山级用单片平直飞行甲板，左右起降线从低矮舰岛旁贯通。
+      body(-0.009, 0.112, 0, 0.914, 0.036, 0.407, base)
+      part(block, -0.009, 0.132, 0, 0.909, 0.009, 0.375, slate)
+      // 两条跑道之间停放三架短翼无人艇，折叠翼让出两侧引导线。
+      for (let j = 0; j < 3; j++) {
+        const x = -0.031 + j * 0.153
+        part(plate, x, 0.139, 0, 0.128, 0.004, 0.097, ink)
+        part(prow, x, 0.153, 0, 0.103, 0.024, 0.028, white)
+        part(prow, x + 0.014, 0.161, 0, 0.043, 0.013, 0.019, ink)
+        for (let z of [-1, 1]) {
+          part(prow, x - 0.013, 0.151, z * 0.024, 0.07, 0.009, 0.019, base, z * 0.49)
+          part(plate, x - 0.035, 0.157, z * 0.029, 0.028, 0.024, 0.005, dark)
+          part(line, x - 0.05, 0.154, z * 0.008, 0.004, 0.007, 0.008, accent)
+        }
+      }
+      for (let z of [-1, 1]) {
+        part(block, -0.009, 0.138, z * 0.107, 0.907, 0.005, 0.089, ink)
+        part(line, -0.009, 0.141, z * 0.107, 0.906, 0.002, 0.004, brass)
+        part(block, -0.009, 0.138, z * 0.175, 0.896, 0.003, 0.008, dark)
+        for (let j = 0; j < 7; j++)
+          part(line, -0.412 + j * 0.132, 0.14, z * 0.16, 0.069, 0.004, 0.005, accent)
+        for (let j = 0; j < 4; j++)
+          part(block, -0.369 + j * 0.026, 0.143, z * 0.107, 0.009, 0.003, 0.076, white)
+      }
+    } else {
+      for (let j = 0; j < 3; j++)
+        body(
+          0.29 - j * 0.066,
+          0.083 + j * 0.02,
+          0,
+          0.25 - j * 0.046,
+          0.034,
+          0.114 - j * 0.022,
+          j === 1 ? dark : base,
+        )
+      part(plate, 0.183, 0.144, 0, 0.1, 0.009, 0.064, brass)
+    }
+    for (let z of [-1, 1]) {
+      let side = z * flank
+      part(block, 0.495, 0, z * 0.067, 0.006, 0.072, 0.035, dark)
+      part(line, 0.499, 0.003, z * 0.067, 0.004, 0.012, 0.031, accent)
+      body(-0.055, 0, side, 0.51, 0.105, 0.068, base)
+      part(prow, 0.237, 0, side, 0.232, 0.098, 0.079, dark, z * 0.24)
+      part(block, -0.048, 0.005, side + z * 0.035, 0.484, 0.035, 0.006, ink)
+      part(line, -0.055, 0.013, side + z * 0.039, 0.43, 0.007, 0.005, accent)
+      part(ports, -0.055, -0.003, side + z * 0.039, 0.43, 0.005, 0.001, 0xffcc76, z > 0 ? 0 : Math.PI)
+      body(-0.313, stern * 0.5, side, 0.138, stern, 0.083, slate)
+      part(prow, -0.237, stern - 0.027, side, 0.356, 0.062, 0.095, base)
+      part(prow, -0.311, stern + 0.002, side, 0.233, 0.035, 0.084, dark)
+      part(line, -0.32, stern - 0.035, side + z * 0.042, 0.119, 0.005, 0.004, brass)
+      for (let j = 0; j < 4; j++)
+        part(prow, -0.187 + j * 0.095, 0.064, side, 0.142, 0.047, 0.073, j === 2 ? dark : base)
+      part(block, 0.319, 0.051, z * 0.095, 0.072, 0.012, 0.021, brass)
+      if (k === 2) {
+        // 巡洋舰侧舷配三组内嵌式观测阵列。
+        for (let j = 0; j < 3; j++) {
+          let x = -0.136 + j * 0.119
+          body(x, 0.047, 0.156 * z, 0.105, 0.086, 0.047, dark)
+          part(block, x, 0.046, 0.18 * z, 0.074, 0.043, 0.005, ink)
+          part(ports, x, 0.048, 0.183 * z, 0.064, 0.026, 0.001, brass, z > 0 ? 0 : Math.PI)
+        }
+      } else if (k === 3) {
+        part(prow, 0.213, -0.056, z * 0.096, 0.361, 0.062, 0.077, dark, z * 0.14)
+        part(line, 0.219, -0.055, z * 0.127, 0.273, 0.005, 0.006, accent, z * 0.177)
+      } else if (k === 4) {
+        part(pipe, -0.411, -0.017, z * 0.217, 0.097, 0.06, 0.06, slate, 0, true)
+        part(burn, -0.46, -0.017, z * 0.217, 0.005, 0.043, 0.043, accent)
+        part(burn, -0.461, -0.017, z * 0.217, 0.005, 0.024, 0.024, white)
+      } else if (k === 5) {
+        for (let j = 0; j < 5; j++) {
+          let x = -0.305 + j * 0.149
+          part(block, x, -0.039, z * 0.201, 0.112, 0.081, 0.005, slate)
+          part(block, x, -0.039, z * 0.204, 0.101, 0.056, 0.005, ink)
+          part(line, x, -0.021, z * 0.207, 0.081, 0.007, 0.005, brass)
+        }
+      }
+    }
+  } else if (n === 1) {
+    usFlightGroup(k, part, body, base, dark, accent)
+  } else if (n === 2) {
+    // 极昼系。斜筒与箍带共用局部轴，沿斜轴分段建立碰撞盒，保留筒间的空隙。
+    const copper = 0xce7137,
+      frost = 0xe3d6b8
+    function sleeve(x, y, z, angle) {
+      let dx = Math.cos(angle),
+        dy = Math.sin(angle)
+      return (u, len, dia, col, sections = 0) => {
+        part(pipe, x + dx * u, y + dy * u, z, len, dia, dia, col)
+        dummy.rotation.z = angle
+        dummy.updateMatrix()
+        h.parts[h.parts.length - 1].m.copy(dummy.matrix)
+        if (!sections) return
+        let step = len / sections,
+          ax = Math.abs(dx),
+          ay = Math.abs(dy),
+          half = V(ax * step + ay * dia, ay * step + ax * dia, dia).multiplyScalar(L / 2)
+        for (let j = 0; j < sections; j++) {
+          let t = u + (j + 0.5) * step - len / 2,
+            p = V(x + dx * t, y + dy * t, z)
+              .multiplyScalar(L)
+              .add(pos)
+          h.bounds.push(new T.Box3(p.clone().sub(half), p.add(half)))
+        }
+      }
+    }
+    // 阿芙乐尔号的三烟囱侧影转为三座散热塔，深色陶瓷帽与暖铜裙边隔开。
+    const height = [0.318, 0.225, 0.249, 0.215, 0.199, 0.241][k]
+    body(-0.304, 0.104, 0, 0.275, 0.061, 0.128, slate)
+    for (let j = 0; j < 3; j++) {
+      let cap = height - Math.abs(1 - j) * 0.016,
+        tower = sleeve(-0.391 + 0.091 * j, 0.12, 0, Math.PI / 2 + 0.18),
+        len = cap - 0.12
+      tower(len / 2, len, 0.061, base, 1)
+      tower(len - 0.036, 0.016, 0.068, copper)
+      tower(len - 0.011, 0.023, 0.071, ink)
+      tower(len + 0.001, 0.005, 0.049, dark)
+      if (k === 0) {
+        for (let q = 0; q < 3; q++) tower(len - 0.062 - q * 0.017, 0.007, 0.072, slate)
+      }
+    }
+    // 装甲艏下方的破冰楔。上部让出巡洋舰的阶梯甲板。
+    part(prow, 0.396, -0.055, 0, 0.226, 0.086, 0.145, dark, 0, true)
+    if (k !== 2) {
+      body(0.228, 0.099, 0, 0.144, 0.077, 0.139, slate)
+      part(plate, 0.233, 0.135, 0, 0.127, 0.022, 0.151, ink)
+      part(prow, 0.266, 0.151, 0, 0.192, 0.026, 0.161, frost)
+    }
+    for (let z of [-1, 1]) {
+      const rot = z > 0 ? 0 : Math.PI
+      if (k !== 2) part(ports, 0.233, 0.135, z * 0.076, 0.118, 0.007, 0.001, accent, rot)
+      // 两层推进舱错开端盖，锁环下接装甲托梁，舷窗在间隙中可见。
+      for (let y of [-1, 1]) {
+        let nose = y === 1 ? 0.108 : 0.24,
+          d = k === 5 ? 0.113 : 0.101
+        part(pipe, (nose - 0.446) / 2, 0.055 * y, 0.12 * z, 0.446 + nose, d, d, base, 0, true)
+        for (let j = 0; j < 4; j++)
+          part(
+            pipe,
+            -0.402 + (j * (nose + 0.367)) / 3,
+            0.055 * y,
+            0.12 * z,
+            0.021,
+            d + 0.012,
+            d + 0.012,
+            j % 2 ? copper : slate,
+          )
+        part(pipe, nose + 0.013, 0.055 * y, 0.12 * z, 0.028, 0.082, 0.082, dark)
+        part(pipe, nose + 0.028, 0.055 * y, 0.12 * z, 0.008, 0.061, 0.061, ink)
+      }
+      part(block, -0.134, 0, 0.155 * z, 0.551, 0.053, 0.034, ink)
+      part(line, -0.134, 0.013, 0.173 * z, 0.53, 0.005, 0.004, accent)
+      if (k !== 1 && k !== 5)
+        part(
+          ports,
+          k === 4 ? -0.047 : -0.134,
+          -0.006,
+          0.173 * z,
+          k === 4 ? 0.356 : 0.53,
+          0.006,
+          0.001,
+          frost,
+          rot,
+        )
+      // 光荣级的锯齿形侧影改写成斜列储能舱。小型舰减至两舱，旗舰外移一层。
+      let count = [4, 3, 4, 3, 2, 2][k],
+        reach = k === 0 ? 0.194 : 0.154,
+        end = k === 0 ? 0.271 : 0.222,
+        start = end - (count - 1) * 0.112
+      body((end + start) / 2, 0.085, z * (reach - 0.019), 0.112 * count, 0.043, 0.091, slate)
+      for (let j = 0; j < count; j++) {
+        const cell = sleeve(start + j * 0.112, 0.127, reach * z, 0.64)
+        cell(0.018, 0.105, 0.061, frost, 3)
+        cell(-0.027, 0.041, 0.069, dark)
+        cell(0.057, 0.018, 0.069, copper)
+        cell(0.073, 0.009, 0.052, ink)
+      }
+      if (k === 1) {
+        // 冰原级沿机库外沿加装回收滑道，短横灯标示接驳区。
+        body(-0.062, 0.016, z * 0.245, 0.717, 0.033, 0.103, slate)
+        part(block, -0.062, 0.034, z * 0.245, 0.701, 0.004, 0.082, ink)
+        part(line, -0.062, 0.037, z * 0.272, 0.698, 0.002, 0.003, accent)
+        for (let j = 0; j < 8; j++)
+          part(block, -0.37 + 0.088 * j, 0.037, z * 0.236, 0.022, 0.003, 0.036, frost)
+      } else if (k === 5) {
+        for (let j = 0; j < 4; j++) {
+          const x = -0.305 + j * 0.149
+          part(block, x, -0.04, z * 0.2, 0.078, 0.039, 0.005, ink)
+          part(line, x, -0.037, z * 0.203, 0.051, 0.006, 0.002, accent)
+        }
+      }
+      if (k === 1 || k === 5) {
+        // 从侧面会被舷外模块遮挡，给机库与补给舱补上同号铭牌。
+        const index = h.parts.length,
+          offset = k === 1 ? 0.179 : 0.12
+        if (k === 1) part(block, 0.232, -0.038, z * 0.236, 0.122, 0.061, 0.016, slate)
+        lettering(z, k === 1 ? 0.245 : 0.2)
+        for (let item of h.parts.slice(index + (k === 1 ? 1 : 0))) {
+          item.x -= offset
+          item.m.elements[12] -= offset * L
+          item.m.elements[13] -= 0.033 * L
+        }
+      }
+    }
+  } else if (n === 3) {
+    const brass = 0xe3b96f,
+      porcelain = 0xc6cbe1
+    // 前伸的桥翼与横向天线组成十字形桅冠。后岛的观察窗朝向舰艉。
+    function island(x, y, z, height, facing, span) {
+      const top = y + height,
+        cabin = x + facing * 0.024
+      body(x, y + height * 0.29, z, 0.122, height * 0.62, 0.084, slate)
+      body(x + facing * 0.009, y + height * 0.69, z, 0.089, height * 0.58, 0.065, base)
+      body(cabin, top - 0.012, z, 0.137, 0.028, span, ink)
+      part(plate, cabin, top + 0.006, z, 0.148, 0.013, span + 0.009, porcelain)
+      part(plate, cabin, top - 0.029, z, 0.143, 0.008, span + 0.006, brass)
+      for (let side of [-1, 1]) {
+        part(
+          ports,
+          cabin,
+          top - 0.012,
+          z + side * (span / 2 + 0.001),
+          0.126,
+          0.009,
+          0.001,
+          accent,
+          side > 0 ? 0 : Math.PI,
+        )
+        part(block, x, y + height * 0.32, z + side * 0.042, 0.082, height * 0.25, 0.008, dark)
+      }
+      part(
+        ports,
+        cabin + facing * 0.069,
+        top - 0.012,
+        z,
+        span * 0.67,
+        0.01,
+        0.001,
+        accent,
+        (facing * Math.PI) / 2,
+      )
+      part(plate, x, top + 0.023, z, 0.058, 0.024, 0.051, dark)
+      part(block, x, top + 0.055, z, 0.013, 0.059, 0.014, slate)
+      part(plate, x, top + 0.059, z, 0.026, 0.024, span * 0.84, porcelain)
+      part(line, x, top + 0.085, z, 0.009, 0.008, 0.01, accent)
+    }
+    // 腹部梳状散热鳍。每一片都独立参与贯穿检测，鳍间保留空隙。
+    for (let j = 0; j < (k === 4 ? 3 : 6); j++) {
+      const depth = [0.154, 0.09, 0.128, 0.103, 0.083, 0.115][k] - j * 0.011
+      body(0.071 + j * 0.046, -0.049 - depth / 2, 0, 0.024, depth, 0.069, j % 2 ? slate : dark)
+    }
+    if (k === 1) {
+      // 远征级。右舷双岛之间留出升降口，左舷磁轨自甲板平滑上翘。
+      body(-0.036, 0.061, 0, 0.796, 0.115, 0.36, dark)
+      body(-0.029, 0.117, 0, 0.856, 0.031, 0.434, base)
+      part(block, -0.029, 0.134, 0, 0.855, 0.006, 0.421, ink)
+      island(0.123, 0.137, 0.151, 0.132, 1, 0.106)
+      island(-0.19, 0.137, 0.151, 0.102, -1, 0.12)
+      part(plate, -0.178, 0.145, 0.039, 0.098, 0.023, 0.106, slate)
+      for (let side of [-1, 1]) {
+        part(block, -0.064, 0.066, side * 0.181, 0.72, 0.057, 0.007, ink)
+        part(ports, -0.064, 0.062, side * 0.185, 0.698, 0.009, 0.001, accent, side > 0 ? 0 : Math.PI)
+        part(line, -0.027, 0.117, side * 0.218, 0.82, 0.004, 0.003, accent)
+        part(block, -0.078, 0.138, -0.116 + side * 0.066, 0.736, 0.002, 0.005, porcelain)
+      }
+      part(line, -0.078, 0.138, -0.116, 0.736, 0.002, 0.003, accent)
+      for (let j = 0; j < 12; j++)
+        part(block, -0.424 + j * 0.06, 0.138, -0.126, 0.034, 0.002, 0.004, white)
+      // 两个垂直接驳位，各用八角形分段标线围住中心定位十字。
+      for (let x of [-0.357, 0.293]) {
+        for (let j = 0; j < 8; j++) {
+          const angle = (Math.PI * j) / 4
+          part(
+            block,
+            x + Math.sin(angle) * 0.067,
+            0.138,
+            0.064 + Math.cos(angle) * 0.067,
+            j % 2 ? 0.036 : 0.055,
+            0.002,
+            0.004,
+            j % 2 ? brass : porcelain,
+            angle,
+          )
+        }
+        part(block, x, 0.138, 0.064, 0.055, 0.002, 0.007, porcelain)
+        part(block, x, 0.138, 0.064, 0.007, 0.002, 0.055, porcelain)
+      }
+      for (let j = 0; j < 7; j++)
+        part(block, -0.058 + j * 0.041, 0.138, 0.049, 0.026, 0.002, 0.004, brass)
+      // 沿抛物线逐段布置轨面与导光条。碰撞盒仅包住当前截面。
+      for (let j = 0; j < 7; j++) {
+        const dx = 0.03,
+          x = 0.29 + (j + 0.5) * dx,
+          rise = (0.06 * (2 * j + 1)) / 49,
+          y = 0.137 + (0.06 * j * j) / 49 + rise / 2,
+          angle = Math.atan2(rise, dx)
+        function ramp(b, lift, offset, height, width, color) {
+          part(
+            b,
+            x - lift * Math.sin(angle),
+            y + lift * Math.cos(angle),
+            -0.116 + offset,
+            Math.hypot(dx, rise) + 0.00025,
+            height,
+            width,
+            color,
+          )
+          dummy.rotation.z = angle
+          dummy.updateMatrix()
+          h.parts[h.parts.length - 1].m.copy(dummy.matrix)
+        }
+        const support = y - rise / 2
+        body(x, (support + 0.086) / 2, -0.116, dx, support - 0.086, 0.153, base)
+        h.bounds[h.bounds.length - 1].max.y = pos.y + (y + 0.004) * L
+        ramp(block, -0.006, 0, 0.02, 0.149, ink)
+        ramp(line, 0.005, 0, 0.002, 0.004, accent)
+        for (let side of [-1, 1]) ramp(block, 0.005, side * 0.066, 0.003, 0.005, brass)
+      }
+      // 两座舷侧升降台分处机库和飞行甲板，放置原创的双翼接驳艇。
+      for (let x of [-0.375, -0.025]) {
+        const y = x < -0.2 ? 0.137 : 0.052
+        body(x, y - 0.011, 0.253, 0.127, 0.022, 0.096, slate)
+        part(block, x, y, 0.253, 0.116, 0.003, 0.09, ink)
+        part(line, x, y - 0.005, 0.302, 0.109, 0.004, 0.004, accent)
+        for (let side of [-1, 1]) {
+          part(block, x + side * 0.061, 0.081, 0.219, 0.009, 0.114, 0.024, brass)
+          part(
+            prow,
+            x - 0.009,
+            y + 0.009,
+            0.253 + side * 0.019,
+            0.046,
+            0.011,
+            0.027,
+            porcelain,
+            side * 0.48,
+          )
+        }
+        part(prow, x + 0.006, y + 0.012, 0.253, 0.091, 0.019, 0.023, white)
+        part(prow, x + 0.009, y + 0.021, 0.253, 0.035, 0.009, 0.014, dark)
+        part(line, x - 0.04, y + 0.012, 0.253, 0.004, 0.007, 0.016, accent)
+      }
+    } else if (k === 0) {
+      // 王冠级。取意于胜利号艉廊，三层灯窗向舰艉展开，廊檐逐层外挑。
+      island(-0.021, 0.124, 0, 0.163, 1, 0.162)
+      body(-0.355, 0.091, 0, 0.174, 0.11, 0.283, dark)
+      for (let j = 0; j < 3; j++) {
+        const x = -0.441 - j * 0.009,
+          y = 0.081 + j * 0.033,
+          span = 0.306 + j * 0.022
+        body(x, y, 0, 0.052, 0.031, span, ink)
+        part(
+          ports,
+          x - 0.027,
+          y,
+          0,
+          span * 0.91,
+          0.014,
+          0.001,
+          j === 1 ? accent : 0xffe0a4,
+          -Math.PI / 2,
+        )
+        part(plate, x, y + 0.015, 0, 0.066, 0.006, span + 0.009, brass)
+      }
+      part(prow, -0.395, 0.165, 0, 0.186, 0.033, 0.346, base)
+      part(prow, 0.263, 0.077, 0, 0.393, 0.075, 0.145, dark)
+      part(plate, 0.259, 0.104, 0, 0.173, 0.022, 0.114, brass)
+      part(plate, 0.259, 0.114, 0, 0.141, 0.017, 0.091, ink)
+      part(ports, 0.259, 0.114, 0.046, 0.127, 0.007, 0.001, accent)
+      part(ports, 0.259, 0.114, -0.046, 0.127, 0.007, 0.001, accent, Math.PI)
+    } else {
+      // 护航舰共用桅冠，巡洋舰的桥翼最宽，补给舰把桥楼移到艉部吊架之间。
+      island(
+        k === 5 ? -0.283 : -0.138,
+        0.067,
+        0,
+        [0, 0, 0.166, 0.133, 0.102, 0.141][k],
+        1,
+        k === 2 ? 0.202 : 0.136,
+      )
+      for (let side of [-1, 1]) {
+        const rot = side > 0 ? 0 : Math.PI
+        if (k === 5) {
+          for (let x of [-0.127, 0.168]) {
+            body(x, 0.063, side * 0.137, 0.032, 0.136, 0.044, slate)
+            part(block, x, 0.137, side * 0.159, 0.034, 0.019, 0.193, brass)
+            part(line, x, 0.124, side * 0.245, 0.021, 0.009, 0.012, accent)
+          }
+          part(ports, -0.015, -0.03, side * 0.201, 0.642, 0.011, 0.001, accent, rot)
+        } else {
+          const length = k === 2 ? 0.515 : k === 3 ? 0.392 : 0.258,
+            x = length / 2 - 0.367
+          body(x, 0.018, 0.118 * side, length, 0.095, 0.079, base)
+          part(
+            prow,
+            x + length / 2 + 0.076,
+            0.015,
+            0.109 * side,
+            0.164,
+            0.087,
+            0.082,
+            dark,
+            side * 0.19,
+          )
+          part(block, x, 0.021, side * 0.158, length, 0.047, 0.006, ink)
+          part(block, x, 0.044, side * 0.162, length, 0.006, 0.005, brass)
+          part(ports, x, 0.024, side * 0.162, length * 0.94, 0.009, 0.001, accent, rot)
+          for (let j = 0; j < 6 - k; j++) {
+            const height = 0.134 - j * 0.023
+            body(
+              -0.303 + j * 0.049,
+              0.053 + height / 2,
+              side * 0.121,
+              0.026,
+              height,
+              0.045,
+              j % 2 ? slate : dark,
+            )
+          }
+        }
+      }
+    }
+  } else {
+    // 晨曦系。前梁下缘伸出，后方分出两弯月牙形推力架。各型采用不同后掠幅度。
+    const sweep = [0.098, 0.122, 0.094, 0.081, 0.064, 0.105][k],
+      pearl = 0xeef5ee,
+      blue = 0x204d99,
+      red = 0xe34440
+    for (let z of [-1, 1]) {
+      const rot = z > 0 ? 0 : Math.PI,
+        tip = z * (0.129 + sweep)
+      body(0.281, 0.006, 0.101 * z, 0.431, 0.081, 0.065, base)
+      part(prow, 0.279, 0.048, z * 0.101, 0.321, 0.036, 0.047, dark)
+      part(prow, 0.412, -0.031, z * 0.101, 0.215, 0.045, 0.064, slate, 0, true)
+      part(line, 0.431, 0.009, z * 0.068, 0.121, 0.006, 0.004, accent)
+      for (let j = 0; j < 6; j++) {
+        const a = j * 0.29,
+          x = 0.15 - 0.11 * j,
+          w = z * (0.129 + sweep * Math.sin(a)),
+          tilt = z * Math.atan((0.29 * sweep * Math.cos(a)) / 0.11)
+        part(prow, x, 0.015, w, 0.152, 0.079, 0.073, base, tilt, true)
+        part(prow, x - 0.012, 0.042, w, 0.124, 0.026, 0.057, j === 2 ? dark : pearl, tilt)
+        part(block, x, 0.013, w + z * 0.031, 0.112, 0.026, 0.009, ink, tilt)
+        part(line, x, 0.018, w + z * 0.036, 0.088, 0.005, 0.004, accent, tilt)
+      }
+      // 侧推舱低于弧梁，尾端保留可见的陶瓷喷口和三色箍圈。
+      body(-0.258, -0.002, z * 0.142, 0.095, 0.051, 0.074 + sweep, dark)
+      part(pipe, -0.383, -0.016, tip, 0.186, 0.066, 0.066, slate, 0, true)
+      for (let j = 0; j < 3; j++)
+        part(pipe, -0.457 + 0.013 * j, -0.016, tip, 0.013, 0.075, 0.075, [blue, pearl, red][j])
+      part(pipe, -0.475, -0.016, tip, 0.024, 0.068, 0.068, ink)
+      part(burn, -0.488, -0.016, tip, 0.003, 0.053, 0.053, accent)
+      part(burn, -0.489, -0.016, tip, 0.003, 0.033, 0.033, 0xe8ffff)
+      if (k === 5) {
+        // 补给舱从叉梁下方吊装，舷外接驳口与各舱独立对应。
+        for (let j = 0; j < 5; j++) {
+          const x = -0.305 + 0.149 * j
+          part(block, x, -0.086, z * 0.201, 0.099, 0.05, 0.007, ink)
+          part(ports, x, -0.081, z * 0.205, 0.085, 0.013, 0.001, 0xffca73, rot)
+        }
+      }
+    }
+    if (k === 1) {
+      // 天穹级。前置右舷舰岛，左舷的斜角回收甲板从舰艉向外伸出。
+      // 沿航线划分八个短碰撞段，避免把甲板两侧的真空都算作命中。
+      const angle = 0.218,
+        c = Math.cos(angle),
+        s = Math.sin(angle)
+      function landing(b, u, y, v, w, a, d, col, solid = false) {
+        part(b, -0.059 + u * c + v * s, y, -0.146 - u * s + v * c, w, a, d, col, angle, solid)
+      }
+      body(-0.043, 0.084, 0.027, 0.74, 0.067, 0.321, slate)
+      body(-0.053, 0.115, 0.062, 0.795, 0.031, 0.289, base)
+      part(block, -0.053, 0.132, 0.062, 0.788, 0.007, 0.282, dark)
+      for (let j = 0; j < 8; j++) {
+        const u = (j - 3.5) * 0.102
+        landing(plate, u, 0.116, 0, 0.103, 0.043, 0.146, base, true)
+        landing(line, u, 0.119, -0.074, 0.072, 0.007, 0.005, accent)
+        landing(block, u, 0.145, 0, 0.059, 0.002, 0.005, pearl)
+        if (j > 4) body(-0.059 + u * c, 0.075, -0.152, 0.067, 0.072, 0.138, dark)
+      }
+      landing(block, 0, 0.14, 0, 0.818, 0.007, 0.128, ink)
+      for (let z of [-1, 1]) {
+        landing(block, 0, 0.145, z * 0.054, 0.802, 0.002, 0.005, pearl)
+        landing(line, 0.2, 0.145, z * 0.023, 0.394, 0.002, 0.003, accent)
+        for (let j = 0; j < 4; j++)
+          landing(block, -0.38 + j * 0.023, 0.145, z * 0.029, 0.008, 0.003, 0.037, 0xffb350)
+      }
+      // 直通放飞线及驻泊区，后方的中线桅杆位于两条航线之间。
+      body(0.046, 0.118, 0.065, 0.819, 0.035, 0.107, pearl)
+      part(block, 0.046, 0.138, 0.065, 0.82, 0.006, 0.103, ink)
+      part(line, 0.046, 0.142, 0.065, 0.808, 0.002, 0.005, accent)
+      for (let z of [-1, 1]) part(block, 0.046, 0.142, 0.065 + 0.042 * z, 0.813, 0.002, 0.004, pearl)
+      // 将中线通信杆收进窄脊，着舰指示灯从舰尾和外侧都可见。
+      part(prow, -0.177, 0.145, -0.002, 0.117, 0.039, 0.027, slate)
+      for (let j = 0; j < 3; j++) {
+        part(line, -0.21 + j * 0.032, 0.216 - j * 0.0115, 0, 0.006, 0.005, 0.007, j ? accent : red)
+        part(block, 0.05, 0.17 + j * 0.009, 0.166, 0.01, 0.005, 0.055, ink)
+        part(block, 0.083 + 0.024 * j, 0.156, 0.209, 0.024, 0.027, 0.004, [blue, pearl, red][j])
+      }
+      for (let j = 0; j < 3; j++) {
+        const x = -0.304 + j * 0.255
+        part(block, x, 0.113, 0.207, 0.239, 0.017, 0.005, ink)
+        part(ports, x, 0.113, 0.21, 0.217, 0.007, 0.001, accent)
+      }
+      for (let x of [-0.368, -0.256, -0.144, -0.032]) {
+        part(block, x, 0.137, 0.163, 0.101, 0.004, 0.078, slate)
+        part(prow, x, 0.148, 0.163, 0.092, 0.016, 0.019, pearl)
+        part(prow, x + 0.009, 0.156, 0.163, 0.036, 0.011, 0.012, ink)
+        for (let z of [-1, 1]) {
+          part(prow, x - 0.009, 0.147, 0.163 + z * 0.019, 0.063, 0.009, 0.021, pearl, 0.71 * z)
+          part(block, x - 0.034, 0.152, 0.163 + z * 0.034, 0.012, 0.005, 0.012, z > 0 ? red : blue)
+        }
+        part(line, x - 0.046, 0.148, 0.163, 0.003, 0.008, 0.012, accent)
+      }
+    }
+    // 紧凑的舰桥与光学桅罩。各型护航舰高度不同，巡洋舰让出前部阶梯甲板。
+    if (k !== 0) {
+      const x = [0, 0.139, -0.098, 0.076, 0.021, -0.096][k],
+        y = k === 1 ? 0.135 : 0.071,
+        z = k === 1 ? 0.166 : 0,
+        height = [0, 0.073, 0.084, 0.067, 0.049, 0.06][k]
+      body(x, y + 0.022, z, 0.163, 0.052, 0.082, dark)
+      part(prow, x + 0.006, y + 0.048, z, 0.182, 0.041, 0.096, pearl)
+      part(plate, x, y + 0.064, z, 0.151, 0.018, 0.097, ink)
+      for (let side of [-1, 1])
+        part(ports, x, y + 0.064, z + 0.049 * side, 0.139, 0.006, 0.001, accent, side > 0 ? 0 : Math.PI)
+      part(plate, x, y + 0.076, z, 0.162, 0.009, 0.099, pearl)
+      body(x - 0.018, y + 0.076 + height / 2, z, 0.045, height, 0.044, slate)
+      part(plate, x - 0.018, y + 0.076 + height, z, 0.053, 0.018, 0.058, pearl)
+      part(line, x - 0.018, y + 0.09 + height, z, 0.009, 0.01, 0.009, accent)
+    }
+  }
+  // 不同舰种的功能模块
+  if (k === 0) {
+    body(-0.087, 0.102, 0, 0.32, 0.089, 0.16, base)
+    body(-0.09, 0.158, 0, 0.18, 0.04, 0.095, slate)
+    part(plate, -0.09, 0.188, 0, 0.12, 0.029, 0.123, base)
+    part(block, -0.09, 0.177, 0, 0.131, 0.018, 0.125, ink)
+    for (let z of [-1, 1]) {
+      part(ports, -0.09, 0.177, 0.063 * z, 0.123, 0.006, 0.001, 0xffecc4, z > 0 ? 0 : Math.PI)
+      part(prow, 0.011, 0.111, 0.067 * z, 0.253, 0.061, 0.051, dark)
+      for (let j = 0; j < 3; j++)
+        part(
+          block,
+          -0.113 + j * 0.024,
+          0.222 - j * 0.009,
+          z * 0.039,
+          0.005,
+          0.081 - j * 0.018,
+          0.006,
+          white,
+        )
+      part(line, -0.113, 0.263, z * 0.039, 0.006, 0.007, 0.007, accent)
+    }
+    for (let z of [-1, 1]) {
+      let rot = z > 0 ? 0 : Math.PI
+      for (let j = 0; j < 9; j++) {
+        let l = 0.048 + 0.031 * Math.sin(j * 0.42)
+        part(block, -0.36 + j * 0.075, -0.048 - l * 0.5, z * 0.111, 0.036, l, 0.12, slate)
+        part(line, -0.36 + j * 0.075, -0.033 - l, z * 0.174, 0.023, 0.009, 0.007, accent)
+      }
+      if (n === 0) {
+        // 昆仑级的外舷压着四片鱼鳞搭接护甲。七盏星灯和圆灯取意于泉州宋船的七星伴月。
+        body(-0.107, -0.009, z * 0.191, 0.478, 0.128, 0.081, base)
+        part(prow, 0.207, -0.011, z * 0.185, 0.228, 0.109, 0.09, dark, z * 0.18)
+        part(block, -0.107, -0.009, z * 0.233, 0.455, 0.076, 0.009, ink)
+        part(line, -0.107, 0.025, z * 0.239, 0.442, 0.005, 0.006, accent)
+        part(ports, -0.107, -0.039, z * 0.239, 0.423, 0.006, 0.001, 0xffc171, rot)
+        part(pipe, -0.283, -0.007, z * 0.239, 0.008, 0.045, 0.045, 0xb88a48, (z * Math.PI) / 2)
+        for (let [x, y, diameter] of [
+          [-0.283, -0.007, 0.034],
+          [-0.209, 0.003, 0.011],
+          [-0.168, -0.015, 0.008],
+          [-0.132, -0.012, 0.01],
+          [-0.084, 0.004, 0.009],
+          [-0.064, -0.02, 0.009],
+          [0.004, -0.018, 0.012],
+          [0.039, 0.013, 0.011],
+        ])
+          part(burn, x, y, z * 0.244, 0.001, diameter, diameter, 0xffcd79, (z * Math.PI) / 2)
+        for (let j = 0; j < 4; j++) {
+          const x = -0.288 + j * 0.11,
+            y = 0.09 - j * 0.011
+          part(prow, x, y, z * 0.194, 0.179, 0.089, 0.094, dark, z * 0.092)
+          part(prow, x, y + 0.038, z * 0.194, 0.16, 0.022, 0.077, j === 3 ? 0xd3a04f : base, z * 0.092)
+          part(block, x - 0.061, y, z * 0.244, 0.019, 0.042, 0.006, 0xca9145, z * 0.092)
+        }
+        part(prow, 0.273, 0.103, z * 0.073, 0.256, 0.039, 0.036, slate)
+        part(block, 0.392, 0.103, z * 0.073, 0.161, 0.018, 0.022, ink)
+        part(pipe, -0.35, 0, z * 0.191, 0.058, 0.082, 0.082, slate)
+        part(burn, -0.38, 0, z * 0.191, 0.005, 0.066, 0.066, accent)
+      } else if (n === 1) {
+        usOutrigger(z, part, body, base, dark, accent)
+      } else if (n === 2) {
+        // 旗舰独有的短粗侧推舱与两道承力梁，留出三座散热塔的轮廓。
+        for (let x of [-0.383, -0.218]) body(x, 0.111, z * 0.145, 0.062, 0.081, 0.181, slate)
+        part(pipe, -0.3, 0.152, z * 0.194, 0.284, 0.139, 0.139, base, 0, true)
+        for (let j = 0; j < 4; j++)
+          part(pipe, -0.411 + j * 0.074, 0.152, z * 0.194, 0.019, 0.153, 0.153, j % 2 ? 0xce7137 : ink)
+        part(block, -0.3, 0.152, z * 0.263, 0.259, 0.039, 0.019, slate)
+        part(ports, -0.3, 0.152, z * 0.273, 0.234, 0.009, 0.001, accent, rot)
+        part(pipe, -0.458, 0.152, z * 0.194, 0.058, 0.118, 0.118, ink)
+        part(pipe, -0.483, 0.152, z * 0.194, 0.017, 0.136, 0.136, slate)
+        part(burn, -0.492, 0.152, z * 0.194, 0.004, 0.102, 0.102, accent)
+        part(burn, -0.493, 0.152, z * 0.194, 0.004, 0.069, 0.069, 0xfffdc1)
+        part(prow, -0.139, 0.152, z * 0.194, 0.045, 0.117, 0.119, dark)
+      } else if (n === 3) {
+        // 三层炮甲板转为观测窗阵。两根较矮的外桅与中间高桅构成王冠轮廓。
+        body(-0.081, 0.015, z * 0.134, 0.621, 0.135, 0.126, base)
+        part(prow, 0.278, 0.012, z * 0.133, 0.176, 0.121, 0.121, dark, z * 0.38)
+        part(block, -0.081, 0.015, z * 0.195, 0.616, 0.106, 0.013, ink)
+        for (let j = 0; j < 3; j++) {
+          const y = -0.02 + 0.034 * j
+          part(block, -0.081, y + 0.014, z * 0.202, 0.611, 0.006, 0.006, 0xe3b96f)
+          part(ports, -0.081, y, z * 0.203, 0.586, 0.012, 0.001, j === 1 ? 0xffdd9c : accent, rot)
+        }
+        for (let j = 0; j < 5; j++) {
+          const x = -0.317 + j * 0.121
+          part(prow, x, 0.079, z * 0.141, 0.123, 0.042, 0.113, j % 2 ? slate : dark)
+          part(block, x - 0.045, 0.072, z * 0.186, 0.01, 0.026, 0.017, 0xe3b96f)
+        }
+        body(-0.246, 0.165, z * 0.127, 0.082, 0.178, 0.068, slate)
+        for (let j = 0; j < 4; j++) {
+          const y = 0.134 + j * 0.032,
+            w = 0.144 - j * 0.013
+          part(plate, -0.246, y, z * 0.128, w, 0.021, 0.087, dark)
+          part(line, -0.246, y, z * 0.172, w * 0.8, 0.005, 0.003, accent)
+        }
+        body(-0.246, 0.259, z * 0.127, 0.111, 0.029, 0.098, base)
+        part(plate, -0.246, 0.276, z * 0.127, 0.107, 0.009, 0.094, 0xe3b96f)
+        part(block, -0.246, 0.297, z * 0.127, 0.015, 0.036, 0.015, white)
+        part(line, -0.246, 0.318, z * 0.127, 0.011, 0.008, 0.011, accent)
+      } else {
+        // 晨曦级。取意于黎塞留号两座前置四联塔，改成上下交错的光学阵列。
+        if (z > 0) {
+          for (let j = 0; j < 2; j++) {
+            const x = 0.299 - 0.164 * j,
+              y = 0.105 + 0.063 * j
+            body(x, (0.064 + y) / 2, 0, 0.129, y - 0.058, 0.122, dark)
+            part(plate, x, y - 0.014, 0, 0.143, 0.017, 0.143, ink)
+            body(x, y + 0.005, 0, 0.136, 0.033, 0.149, base)
+            part(prow, x + 0.012, y + 0.026, 0, 0.151, 0.025, 0.123, slate)
+            part(block, x + 0.069, y + 0.006, 0, 0.014, 0.031, 0.129, ink)
+            for (let r = 0; r < 4; r++)
+              part(block, x - 0.038 + 0.018 * r, y + 0.038 - 0.001 * r, 0, 0.009, 0.006, 0.075, ink)
+            for (let side of [-1, 1])
+              part(
+                ports,
+                x,
+                y + 0.005,
+                side * 0.075,
+                0.111,
+                0.006,
+                0.001,
+                accent,
+                side > 0 ? 0 : Math.PI,
+              )
+            for (let u of [-0.049, -0.019, 0.019, 0.049]) {
+              part(plate, x + 0.102, y + 0.006, u, 0.102, 0.019, 0.022, dark)
+              part(pipe, x + 0.151, y + 0.006, u, 0.023, 0.023, 0.023, base)
+              part(burn, x + 0.163, y + 0.006, u, 0.002, 0.016, 0.016, 0x9ffbed, Math.PI)
+              part(line, x + 0.111, y + 0.016, u, 0.046, 0.003, 0.005, accent)
+            }
+          }
+        }
+        // 第二道弧翼向上展开，主翼与副翼间只留两道承力肋。
+        for (let j = 0; j < 6; j++) {
+          const x = 0.174 - j * 0.095,
+            y = 0.036 + j * 0.013,
+            a = j * 0.316,
+            w = z * (0.143 + 0.167 * Math.sin(a)),
+            tilt = z * Math.atan(0.555 * Math.cos(a))
+          part(prow, x, y, w, 0.149, 0.062, 0.073, base, tilt, true)
+          part(prow, x - 0.01, y + 0.031, w, 0.135, 0.027, 0.063, dark, tilt)
+          part(block, x, y, w + z * 0.032, 0.1, 0.027, 0.01, ink, tilt)
+          part(line, x, y + 0.005, w + z * 0.038, 0.09, 0.006, 0.004, accent, tilt)
+          if (j === 2 || j === 4) body(x, y * 0.5, w - z * 0.049, 0.051, y + 0.014, 0.121, slate)
+        }
+        part(pipe, -0.315, 0.072, z * 0.31, 0.212, 0.082, 0.082, slate, 0, true)
+        part(prow, -0.18, 0.072, z * 0.31, 0.086, 0.078, 0.077, dark)
+        part(pipe, -0.401, 0.072, z * 0.31, 0.03, 0.089, 0.089, base)
+        part(pipe, -0.421, 0.072, z * 0.31, 0.017, 0.084, 0.084, ink)
+        part(burn, -0.431, 0.072, z * 0.31, 0.003, 0.067, 0.067, accent)
+        part(burn, -0.432, 0.072, z * 0.31, 0.003, 0.041, 0.041, white)
+      }
+    }
+  } else if (k === 1) {
+    for (let z of [-1, 1]) {
+      body(-0.06, -0.04, z * 0.147, 0.74, 0.064, 0.16, slate)
+      part(plate, -0.06, 0.001, z * 0.198, 0.73, 0.018, 0.084, base)
+      for (let j = 0; j < 9; j++) {
+        part(line, -0.37 + j * 0.077, -0.034, z * 0.229, 0.055, 0.012, 0.004, 0xffe7ac)
+        part(block, -0.336 + j * 0.077, -0.037, z * 0.227, 0.011, 0.059, 0.022, base)
+      }
+      part(block, -0.06, 0.012, z * 0.212, 0.713, 0.005, 0.009, dark)
+    }
+  } else if (k === 2) {
+    for (let j = 0; j < 3; j++) {
+      body(0.33 - j * 0.152, 0.095 + j * 0.021, 0, 0.109, 0.056, 0.105, slate)
+      for (let z of [-1, 1])
+        part(block, 0.41 - j * 0.152, 0.103 + j * 0.021, 0.021 * z, 0.108, 0.014, 0.015, ink)
+    }
+  } else if (k === 3) {
+    for (let z of [-1, 1]) {
+      part(prow, 0.386, 0.048, 0.086 * z, 0.304, 0.039, 0.042, dark)
+      part(block, 0.466, 0.046, 0.086 * z, 0.19, 0.012, 0.015, ink)
+    }
+  } else if (k === 4) {
+    part(plate, -0.28, 0.113, 0, 0.074, 0.125, 0.029, dark)
+    for (let z of [-1, 1]) part(prow, -0.31, -0.017, 0.167 * z, 0.275, 0.037, 0.073, base, z * 0.47)
+  } else
+    for (let z of [-1, 1])
+      for (let j = 0; j < 5; j++)
+        body(-0.305 + j * 0.149, -0.039, 0.142 * z, 0.135, 0.16, 0.115, j % 2 ? dark : base)
+  for (let j = 0; j < 6; j++) part(block, -0.39 + j * 0.039, 0.097, 0, 0.016, 0.059, 0.116, ink)
+  for (let j = 0; j < 3; j++)
+    part(block, -0.21 + j * 0.032, 0.144, 0, 0.005, 0.144 - j * 0.023, 0.006, white)
+  for (let z of [-1, 1]) {
+    part(
+      line,
+      0.41,
+      0.021,
+      z * (n === 0 ? 0.101 : n === 4 ? 0.135 : 0.075),
+      0.115,
+      0.005,
+      0.006,
+      accent,
+    )
+    part(plate, -0.334, 0, z * 0.098, 0.189, 0.116, 0.085, slate)
+  }
+  for (let j = 0; j < (n === 2 ? 5 : 3); j++) {
+    let z = (j - (n === 2 ? 2 : 1)) * (n === 2 ? 0.071 : 0.091)
+    for (let y of [-0.033, 0.033]) {
+      part(pipe, -0.443, y, z, 0.092, 0.064, 0.064, ink)
+      part(pipe, -0.466, y, z, 0.026, 0.069, 0.069, slate)
+      part(burn, -0.491, y, z, 0.012, 0.05, 0.05, accent)
+      part(burn, -0.499, y, z, 0.005, 0.031, 0.031, 0xdfffff)
+    }
+  }
+}
+for (let n = 0; n < 5; n++)
+  for (let i = 0; i < per; i++) {
+    let lane = [0, -1, 1, -2, 2][n],
+      j = i % 6,
+      row = Math.floor(i / 6),
+      a = [0, -1, 1, -1, 1, 0][j],
+      b = [0, 1, -1, -1, 1, 2][j]
+    let k = i === 0 ? 0 : j === 0 ? [1, 2, 5, 1, 3][row % 5] : 2 + ((i + row + n) % 3)
+    // 各国主轴编成和外围舰种占比各异。中轴仍保留一条十舰贯穿通道。
+    if (n === 1) {
+      if (j === 0) k = [0, 1, 5, 1, 2, 1, 5, 1, 2, 5][row]
+      else if (j === 5) k = row % 3 === 0 ? 5 : 2
+      else k = (row + j) % 5 < 3 ? 3 : 4
+    } else if (n === 2 && j > 0) k = [2, 2, 3, 2, 4, 5, 3, 2, 4, 3][(i + row) % 10]
+    else if (n === 3 && j > 0) k = [3, 4, 3, 2, 4, 3, 5, 4, 3, 3][(i + row) % 10]
+    else if (n === 4 && j > 0) k = [4, 4, 3, 2, 4, 4, 3, 2, 5, 4][(i + row) % 10]
+    ship(
+      n,
+      i,
+      V(
+        lane * 665 +
+          (n === 4 ? 120 + Math.max(0, row - 4) * 23 : 0) +
+          a * (184 + 32 * Math.sin(row + n)) +
+          (n === 2 ? (row % 3) * 42 : n === 4 ? Math.sin(row * 0.49) * 105 : 0),
+        b * (n === 3 ? 131 : n === 2 ? 111 : n === 4 && k === 5 && a ? 48 : 91) + lane * 54 + (n === 2 ? row * 12 : n === 1 ? -row * 8 : 0),
+        -492 -
+          row * (n === 4 ? 230 : 204) -
+          Math.abs(lane) * 112 -
+          (n === 0
+            ? Math.abs(a) * 85
+            : n === 1
+              ? b * 57
+              : n === 2
+                ? j * 18
+                : n === 3
+                  ? a * 80
+                  : Math.cos(row * 0.45) * 85),
+      ),
+      k,
+    )
+  }
+// 喷口晕光与舰体零件共享断裂和重开逻辑
+let glowCanvas = document.createElement('canvas')
+glowCanvas.width = glowCanvas.height = 64
+let gx = glowCanvas.getContext('2d'),
+  gg = gx.createRadialGradient(32, 32, 0, 32, 32, 32)
+for (let [p, f] of [
+  [0, 0.98],
+  [0.19, 0.47],
+  [0.48, 0.105],
+  [1, 0],
+])
+  gg.addColorStop(p, 'rgba(255,255,255,' + f + ')')
+gx.fillStyle = gg
+gx.fillRect(0, 0, 64, 64)
+let glowTex = new T.CanvasTexture(glowCanvas),
+  halo = batch(new T.PlaneGeometry().rotateY(-Math.PI / 2), true)
+for (let h of ships)
+  for (let o of h.parts.slice())
+    if (o.b === burn && o.col === colors[h.n]) {
+      let m = o.m.clone().scale(V(1, 3.4, 3.4))
+      m.elements[12] -= 0.013 * h.L
+      let part = { m, col: o.col, b: halo, id: halo.list.length, x: o.x }
+      halo.list.push(part)
+      h.parts.push(part)
+    }
+for (let b of batches) {
+  let material = b.lit
+    ? new T.MeshBasicMaterial()
+    : new T.MeshStandardMaterial({
+        map: b === plate || b === prow ? decks : armor,
+        metalness: 0.23,
+        roughness: 0.53,
+        side: T.DoubleSide,
+      })
+  if (b===usSkimmer.meshBatch){material.vertexColors=true;material.map=null}
+  if (b === halo)
+    material = new T.MeshBasicMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      map: glowTex,
+    })
+  let mesh = (b.mesh = new T.InstancedMesh(b.geo, material, Math.max(1001, b.list.length)))
+  mesh.count = b.list.length
+  b.list.forEach(({ m, col }, i) => {
+    mesh.setMatrixAt(i, m)
+    mesh.setColorAt(i, new T.Color(col).multiplyScalar(b.lit ? 1.5 : 1))
+  })
+  mesh.frustumCulled = false
+  s.add(mesh)
+}
+function write(item, m) {
+  let a = item.b.mesh
+  a.setMatrixAt(item.id, m)
+  a.instanceMatrix.needsUpdate = true
+}
+function restore() {
+  for (let b of batches) {
+    b.list.forEach(({ m }, i) => b.mesh.setMatrixAt(i, m))
+    b.mesh.instanceMatrix.clearUpdateRanges()
+    b.mesh.instanceMatrix.needsUpdate = true
+  }
+}

@@ -1,0 +1,144 @@
+#review{position:absolute;inset:0;color:#f1f7ff;pointer-events:none;letter-spacing:.09em;font-size:clamp(12px,.99vw,16px);font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #02070e,0 0 15px #010912;background:linear-gradient(#010611a8,transparent 23%,transparent 66%,#01071161 78%,#010612ec)}
+#review header{position:absolute;top:5%;left:3.6%;display:flex;flex-direction:column;gap:.56em;align-items:flex-start}
+#review header small{font-size:.85em;color:#afdef2;letter-spacing:.25em}
+#review header small:before{content:'';display:inline-block;width:.53em;height:.53em;margin-right:1em;vertical-align:.1em;border-radius:50%;background:#96ecff;box-shadow:0 0 8px #6cf}
+#lensTitle{font:500 clamp(22px,2.1vw,37px) serif;color:white;letter-spacing:.15em}
+#subject{font-size:.92em;color:#d5e7f5}
+#review aside{position:absolute;right:3.7%;top:4.5%;text-align:right;line-height:1.76}
+#review aside strong{font:300 clamp(27px,2.34vw,44px) system-ui;color:white}
+#review aside b{font-weight:500;color:#adfaff;letter-spacing:.08em}
+#review aside div{font-size:.91em;color:#d6e1ee;margin-top:.18em}
+#review footer{position:absolute;bottom:4.5%;width:92.6%;left:3.7%;pointer-events:auto}
+#review button{color:#d0e7f7;font:inherit;padding:.44em .72em;border:none;background:transparent;border-radius:2px;letter-spacing:.07em;margin:0;white-space:nowrap;cursor:pointer;text-shadow:inherit}
+#review button:hover,#review button:focus-visible{color:#fff;background:#47769461}
+#review button[aria-pressed=true]{background:#90e6ff1c;box-shadow:inset 0 -1px #bcf4ff;color:#bef4ff}
+#review button:disabled{color:#69809d;cursor:default}
+#review nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#review .row{display:flex;align-items:center;gap:.38em}
+#review #playback{width:6em;height:2.5em;color:#061728;text-shadow:none;background:#c0edff}
+#review #playback:hover{background:white}
+#review .scrub{position:relative;height:21px;margin:.73em 0 .82em;display:flex;align-items:center}
+#review .scrub input{position:absolute;inset:-5px 0;width:100%;height:31px;cursor:ew-resize;margin:0;appearance:none;background:transparent}
+#review .scrub input::-webkit-slider-thumb{appearance:none;background:white;box-shadow:0 0 10px #90dfff;height:21px;width:3px;border:0}
+#review .scrub input::-moz-range-thumb{background:white;width:3px;height:21px;border:0}
+#review .scrub canvas{position:static;width:100%;height:100%;pointer-events:none}
+#review #lensBar{justify-content:flex-start}
+#review #lensBar button#reviewSave{margin-left:auto}
+#review #lensBar button{font-size:.93em}
+#review #lensBar i{color:#8aa8bd;font-size:.87em;margin-right:.5em;font-style:normal}
+#review #lensBar output{font-size:.87em;color:#a0bdd1;margin-left:.75em}
+#review #filmRate{min-width:6.3em;color:#b0e8ff}
+#review #filmTime{min-width:10em;font-size:.95em;color:#d5e4f5;margin:0 .65em}
+#review #filmTime span{opacity:.63}
+#review #filmStop{border:1px solid #b6d5ee52;padding:.54em .9em}
+#review #sceneNote{position:absolute;left:3.7%;bottom:max(23%,150px);display:flex;gap:.72em;align-items:center;color:#e3eaf3;font-size:.95em;padding:.5em 1.25em .5em .77em;border-left:2px solid var(--signal);background:linear-gradient(90deg,#020b1bdc,transparent)}
+#review #sceneNote[hidden]{display:none}
+#review #sceneNote i{font-style:normal;color:var(--signal);font-size:1.12em}
+#review #filmBack,#review #filmNext{font-size:.9em}
+#review .ratings{display:flex;margin-top:.9em;justify-content:flex-end;gap:1em}
+#review .ratings i{font-style:normal;font-size:.91em;color:#b8ccdd;letter-spacing:.04em}
+#review .ratings i:before{content:'';display:block;height:2px;margin-bottom:.25em;background:linear-gradient(90deg,var(--sig) var(--life),#c5d9f43b var(--life))}
+body:has(#review:not([hidden])) #status{display:none}
+@media(max-width:1190px){#review #lensBar output{display:none}#review .row{gap:0}#review button{padding-inline:.54em}}
+@media(max-width:970px){#review{font-size:11px}#review footer{width:96%;left:2%}#review #lensBar{gap:0}#review button{padding-inline:.31em}#review #filmTime{min-width:auto;margin:0 .42em}#review .row{flex-wrap:wrap}}
+@media(max-height:640px){#review footer{bottom:3%}#review .scrub{margin:.26em 0}#review header{top:3%}#review aside{top:2.5%}}
+@media(max-width:780px){#review #lensBar{flex-wrap:wrap}#review #filmBack,#review #filmNext,#review #lensBar i,#review .ratings{display:none}}
+
+.command .settings{grid-template-columns:repeat(5,auto)}
+
+/* 多国通讯。色标与舰队进度对应，接收指示独立于声音开关。 */
+#liveVoice,#speech{
+  display:grid;gap:2px;width:max-content;max-width:94%;pointer-events:none;
+  font:500 clamp(13px,1.1vw,19px)/1.54 system-ui;letter-spacing:.075em;
+  color:#fff;text-shadow:0 1px 4px #000,0 2px 9px #000
+}
+.radioLine{
+  display:flex;gap:.84em;padding:.22em 1.45em;
+  background:linear-gradient(90deg,transparent,#031023d4 6%,#041224b8 92%,transparent)
+}
+.radioLine:not(:last-child){color:#d4e3f2}
+.radioLine[data-country=cn]{--station:#ff9585}
+.radioLine[data-country=us]{--station:#7ed7ff}
+.radioLine[data-country=ru]{--station:#ffca79}
+.radioLine[data-country=uk]{--station:#cfb1ff}
+.radioLine[data-country=fr]{--station:#79ffdf}
+.radioLine span{
+  display:flex;align-items:center;gap:.58em;white-space:nowrap;
+  color:var(--station,#b8ebff);font-size:.84em;font-weight:560;line-height:1.83
+}
+.radioLine:not(:only-child) span{flex:0 0 7.1em}
+.radioLine span::before{
+  content:"";height:1em;width:1em;
+  --bar:linear-gradient(currentColor,currentColor);
+  background:var(--bar) left center/15% 50%,var(--bar) center/15% 100%,var(--bar) right center/15% 70%;
+  background-repeat:no-repeat
+}
+@media(prefers-reduced-motion:no-preference){
+  .radioLine span::before{animation:radioSignal .68s steps(3) infinite alternate}
+  .radioLine:nth-child(2) span::before{animation-delay:-.48s}
+  .radioLine:nth-child(3) span::before{animation-delay:-.22s}
+}
+@keyframes radioSignal{
+  45%{background-size:15% 86%,15% 51%,15% 37%}
+  to{background-size:15% 30%,15% 72%,15% 92%}
+}
+/* 将命中提示排在通话之后，连穿时多行字幕不会盖住它。 */
+#hud:not(.autopilot):has(#liveVoice:not([hidden])){
+  display:grid;grid-template-rows:minmax(15%,max-content) 1fr;grid-template-columns:100%
+}
+#hud:not(.autopilot) #liveVoice{grid-row:1;place-self:start center;margin:4.5vh 0 1.2vh;max-width:min(60%,100% - 510px)}
+#hud:not(.autopilot):has(#liveVoice:not([hidden])) #hit{position:static;grid-row:2;align-self:start}
+#review #speech{position:absolute;left:50%;bottom:max(30%,202px);transform:translateX(-50%);font-size:clamp(15px,1.28vw,23px)}
+@media(max-height:750px){#review #sceneNote{bottom:20%}#review #speech{bottom:29%}}
+@media(max-height:631px){#review #sceneNote{bottom:24%}#review #speech{bottom:33%}}
+@media(min-width:1050px){#review #speech{bottom:max(21%,4.5% + 8.6em);max-width:40%}}
+@media(max-width:780px){#review #sceneNote{bottom:25%}#review #speech{bottom:34%}}
+@media(max-width:900px),(max-height:580px){
+  #review #speech,#liveVoice{font-size:12px;letter-spacing:.045em}
+  .radioLine{padding:.14em .95em;gap:.55em}
+  #hud:not(.autopilot) #liveVoice{margin-top:2.8vh;max-width:calc(100% - 366px);margin-left:50px}
+  #hud.observing #liveVoice{margin-left:240px;max-width:calc(94% - 240px)}
+}
+@media(max-width:625px) and (min-height:550px){
+  #hud:not(.autopilot) #liveVoice{max-width:96%;margin:max(173px,22vh) 0 1.2vh}
+  #hud.observing #liveVoice{margin-top:1.5vh}
+  #hud.observing:has(#liveVoice:not([hidden])) #tactical{top:max(110px,8vh)}
+}
+@media(max-width:625px) and (max-height:549px){
+  #hud:not(.autopilot,.observing) #liveVoice{margin-left:42px;max-width:calc(100% - 332px);font-size:11px}
+  #liveVoice .radioLine{padding-inline:.45em;letter-spacing:0}
+  #hit{letter-spacing:1px}
+}
+#review #cutList{color:#94ecff;border:1px solid #bae6ff45;padding:.34em .72em}
+#review #moments{position:absolute;bottom:max(18.3%,150px);right:3.7%;background:linear-gradient(125deg,#0a1b2dfa,#020712f2);backdrop-filter:blur(12px);width:min(434px,66vw);max-height:min(65vh,620px);pointer-events:auto;overflow-y:auto;padding:0 1.5em 1em;border:1px solid #a1d6ed59;box-shadow:0 9px 55px #000a;scrollbar-width:thin;scrollbar-color:#5597b5 #0e1d2c}
+#review #moments header{position:sticky;top:0;left:auto;display:flex;flex-direction:row;align-items:center;justify-content:space-between;background:#071627;color:#c8edff;font-size:1.16em;padding:.8em 0;letter-spacing:.18em}
+#review #moments header button{font-size:.8em;color:#9ccbe3}
+#review #moments>button{width:100%;padding:.91em .3em;display:grid;grid-template-columns:6.5em 1fr auto;align-items:center;text-align:left;border-bottom:1px solid #85add529;line-height:1.4;font-size:.93em}
+#review #moments b{font-weight:480;letter-spacing:.09em}
+#review #moments span{font-size:.85em;color:#9db8d2;letter-spacing:.04em;text-overflow:ellipsis;overflow:hidden}
+#review #moments time{color:#94e6ff;font-family:ui-monospace,monospace;letter-spacing:0}
+#review #lensBar button#cutList{margin-left:auto}
+#review #lensBar button#reviewSave{margin-left:0}
+@media(max-width:1410px){#review #lensBar output{display:none}}
+@media(max-width:970px){#review #moments{bottom:22%;width:min(380px,80vw);max-height:62%}}
+@media(max-width:740px){#review #moments{bottom:27%;max-height:58%}#review #lensBar output{display:none}}
+
+#review #filmCapture[data-rolling]{color:#ffae93;background:#e54e2325}
+#review #filmLamp{position:absolute;top:5.4%;left:50%;transform:translateX(-50%);background:#070f21df;padding:.56em 1.1em;font-size:.94em;border-top:1px solid #f7ac8f;color:#ffdbca;white-space:nowrap}
+@media(max-width:1550px){#review #lensBar{gap:.1em}#review #lensBar button{padding-inline:.56em}}
+@media(max-width:1080px){#review #lensBar{gap:0}#review #lensBar i{display:none}}
+@media(max-width:880px){#review #lensBar button{padding-inline:.33em}#review #lensBar #trail{display:none}}
+@media(max-width:730px){#review #lensBar{flex-wrap:wrap}#review #filmLamp{top:22%}#review #conceal{display:none}}
+
+#review #lensBar{flex-wrap:wrap}
+
+#review #cutAuto{color:#c2f2ff}
+@media(max-width:1580px){#review #lensBar output{display:none}}
+@media(max-width:1180px){#review #lensBar{gap:0}#review #lensBar button{padding-inline:.44em;letter-spacing:.04em}}
+@media(max-width:990px){#review #lensBar #trail{display:none}}
+@media(max-width:845px){#review #lensBar #conceal{display:none}}
+@media(max-width:740px){#review #lensBar button{padding-inline:.3em}#review #lensBar #cutList{margin-left:auto}}
+
+@media(max-width:1710px){#review #lensBar output{display:none}}
+@media(max-width:1310px){#review #lensBar{gap:2px}#review #lensBar button{padding-inline:.44em;letter-spacing:.035em}}
+@media(max-width:1110px){#review #lensBar {gap:0}#review #lensBar button{padding-inline:.36em;font-size:.89em}}

@@ -1,0 +1,982 @@
+{
+  "cn0_breach": {
+    "spoken": "它把船打穿了！",
+    "text": "它把船打穿了！",
+    "durationMs": 1575
+  },
+  "cn0_seal": {
+    "spoken": "快关舱门！快！",
+    "text": "快关舱门！快！",
+    "durationMs": 1485
+  },
+  "cn0_air": {
+    "spoken": "舱压在掉！戴面罩！",
+    "text": "舱压在掉！戴面罩！",
+    "durationMs": 1465
+  },
+  "cn0_fire": {
+    "spoken": "着火了！快撤！",
+    "text": "着火了！快撤！",
+    "durationMs": 1535
+  },
+  "cn0_cut": {
+    "spoken": "断成两截了！",
+    "text": "断成两截了！",
+    "durationMs": 1350
+  },
+  "cn0_power": {
+    "spoken": "全舰断电，听得到吗？",
+    "text": "全舰断电，听得到吗？",
+    "durationMs": 1595
+  },
+  "cn0_mayday": {
+    "spoken": "求救！有人听见吗？",
+    "text": "求救！有人听见吗？",
+    "durationMs": 1655
+  },
+  "cn0_debris": {
+    "spoken": "当心！全是碎片！",
+    "text": "当心！全是碎片！",
+    "durationMs": 1575
+  },
+  "cn0_abandon": {
+    "spoken": "弃舰！马上弃舰！",
+    "text": "弃舰！马上弃舰！",
+    "durationMs": 1505
+  },
+  "cn0_again": {
+    "spoken": "又来一个！趴下！",
+    "text": "又来一个！趴下！",
+    "durationMs": 1535
+  },
+  "cn0_pulse": {
+    "spoken": "冲击波！抓紧了！",
+    "text": "冲击波！抓紧了！",
+    "durationMs": 1525
+  },
+  "cn0_last": {
+    "spoken": "别挂断！我还在！",
+    "text": "别挂断！我还在！",
+    "durationMs": 1625
+  },
+  "cn1_alarm": {
+    "spoken": "昆仑编队，一级战备！",
+    "text": "昆仑编队，一级战备！",
+    "durationMs": 1525
+  },
+  "cn1_flag": {
+    "spoken": "昆仑号，收到请回答！",
+    "text": "昆仑号，收到请回答！",
+    "durationMs": 1635
+  },
+  "cn1_carrier": {
+    "spoken": "航母中弹！避开甲板！",
+    "text": "航母中弹！避开甲板！",
+    "durationMs": 1585
+  },
+  "cn1_burst": {
+    "spoken": "别排成一列！散开！",
+    "text": "别排成一列！散开！",
+    "durationMs": 1635
+  },
+  "cn1_split": {
+    "spoken": "目标分裂，盯住两侧！",
+    "text": "目标分裂，盯住两侧！",
+    "durationMs": 1645
+  },
+  "cn1_immune": {
+    "spoken": "打中了！怎么还在飞？",
+    "text": "打中了！怎么还在飞？",
+    "durationMs": 1675
+  },
+  "cn1_watch": {
+    "spoken": "后面的船，快让开！",
+    "text": "后面的船，快让开！",
+    "durationMs": 1665
+  },
+  "cn1_half": {
+    "spoken": "我们已经损失过半！",
+    "text": "我们已经损失过半！",
+    "durationMs": 1980
+  },
+  "cn1_return": {
+    "spoken": "它掉头了！快躲！",
+    "text": "它掉头了！快躲！",
+    "durationMs": 1425
+  },
+  "cn1_thin": {
+    "spoken": "还在的，报一下舷号！",
+    "text": "还在的，报一下舷号！",
+    "durationMs": 1675
+  },
+  "cn1_support": {
+    "spoken": "补给船爆炸了！",
+    "text": "补给船爆炸了！",
+    "durationMs": 1435
+  },
+  "cn1_speed": {
+    "spoken": "它在加速，别跟丢！",
+    "text": "它在加速，别跟丢！",
+    "durationMs": 1465
+  },
+  "us0_breach": {
+    "spoken": "It went right through us!",
+    "text": "它把我们打穿了！",
+    "durationMs": 1960
+  },
+  "us0_seal": {
+    "spoken": "Seal the hatch! Now!",
+    "text": "关舱门！快！",
+    "durationMs": 1785
+  },
+  "us0_air": {
+    "spoken": "We're venting air!",
+    "text": "我们在漏气！",
+    "durationMs": 1920
+  },
+  "us0_fire": {
+    "spoken": "Fire on the flight deck!",
+    "text": "飞行甲板起火！",
+    "durationMs": 1880
+  },
+  "us0_cut": {
+    "spoken": "She's breaking in half!",
+    "text": "船要断成两截了！",
+    "durationMs": 1900
+  },
+  "us0_power": {
+    "spoken": "I've got no power!",
+    "text": "动力全没了！",
+    "durationMs": 2050
+  },
+  "us0_mayday": {
+    "spoken": "Mayday! Mayday!",
+    "text": "求救！求救！",
+    "durationMs": 1935
+  },
+  "us0_debris": {
+    "spoken": "Pull up!",
+    "text": "拉起！",
+    "durationMs": 900
+  },
+  "us0_abandon": {
+    "spoken": "All hands, abandon ship!",
+    "text": "全员弃舰！",
+    "durationMs": 2000
+  },
+  "us0_again": {
+    "spoken": "Another one's coming in!",
+    "text": "又有一个冲过来了！",
+    "durationMs": 1925
+  },
+  "us0_pulse": {
+    "spoken": "Shock wave! Hang on!",
+    "text": "冲击波！抓紧！",
+    "durationMs": 1855
+  },
+  "us0_last": {
+    "spoken": "Don't leave us here!",
+    "text": "别把我们留在这儿！",
+    "durationMs": 1715
+  },
+  "us0_jet": {
+    "spoken": "I just lost my wingman!",
+    "text": "我的僚机没了！",
+    "durationMs": 1990
+  },
+  "us0_lost": {
+    "spoken": "Where's our carrier?!",
+    "text": "我们的母舰呢？！",
+    "durationMs": 1675
+  },
+  "us1_alarm": {
+    "spoken": "Contact! All stations!",
+    "text": "发现目标！各就各位！",
+    "durationMs": 2070
+  },
+  "us1_flag": {
+    "spoken": "Far Star, do you copy?",
+    "text": "远星号，听得见吗？",
+    "durationMs": 1990
+  },
+  "us1_carrier": {
+    "spoken": "Carrier's hit! Wave off!",
+    "text": "航母中弹！放弃降落！",
+    "durationMs": 1835
+  },
+  "us1_burst": {
+    "spoken": "Break formation! Go!",
+    "text": "散开！快！",
+    "durationMs": 1835
+  },
+  "us1_split": {
+    "spoken": "Multiple contacts!",
+    "text": "出现多个目标！",
+    "durationMs": 2070
+  },
+  "us1_immune": {
+    "spoken": "Direct hit. No effect!",
+    "text": "直接命中，毫无效果！",
+    "durationMs": 1885
+  },
+  "us1_watch": {
+    "spoken": "Get out of its path!",
+    "text": "快让开它的航线！",
+    "durationMs": 1740
+  },
+  "us1_half": {
+    "spoken": "We've lost half our ships!",
+    "text": "舰队损失已过半！",
+    "durationMs": 1780
+  },
+  "us1_return": {
+    "spoken": "It's coming back around!",
+    "text": "它又折回来了！",
+    "durationMs": 2030
+  },
+  "us1_thin": {
+    "spoken": "Who's still out there?",
+    "text": "还有谁在？",
+    "durationMs": 1940
+  },
+  "us1_support": {
+    "spoken": "Supply ship's gone!",
+    "text": "补给舰被毁了！",
+    "durationMs": 2050
+  },
+  "us1_speed": {
+    "spoken": "It's picking up speed!",
+    "text": "它在加速！",
+    "durationMs": 1805
+  },
+  "us1_fly": {
+    "spoken": "Fighters, you're clear!",
+    "text": "战机可以出动！",
+    "durationMs": 1615
+  },
+  "us1_home": {
+    "spoken": "Bring them home!",
+    "text": "把他们带回来！",
+    "durationMs": 1875
+  },
+  "ru0_breach": {
+    "spoken": "Нас пробило насквозь!",
+    "text": "我们被打穿了！",
+    "durationMs": 2040
+  },
+  "ru0_seal": {
+    "spoken": "Закройте люк! Быстро!",
+    "text": "封舱！快！",
+    "durationMs": 1945
+  },
+  "ru0_air": {
+    "spoken": "Уходит воздух!",
+    "text": "空气在外泄！",
+    "durationMs": 2220
+  },
+  "ru0_fire": {
+    "spoken": "Пожар! Все назад!",
+    "text": "着火了！后撤！",
+    "durationMs": 1765
+  },
+  "ru0_cut": {
+    "spoken": "Корабль разорвало!",
+    "text": "船体撕裂了！",
+    "durationMs": 2020
+  },
+  "ru0_power": {
+    "spoken": "Питания нет!",
+    "text": "电力全断了！",
+    "durationMs": 1980
+  },
+  "ru0_mayday": {
+    "spoken": "Помогите! Кто слышит?",
+    "text": "救命！谁能听见？",
+    "durationMs": 1845
+  },
+  "ru0_debris": {
+    "spoken": "Осторожно, обломки!",
+    "text": "小心残骸！",
+    "durationMs": 1835
+  },
+  "ru0_abandon": {
+    "spoken": "Покинуть корабль!",
+    "text": "弃舰！",
+    "durationMs": 1865
+  },
+  "ru0_again": {
+    "spoken": "Ещё один! Ложись!",
+    "text": "又来一个！趴下！",
+    "durationMs": 1905
+  },
+  "ru0_pulse": {
+    "spoken": "Ударная волна!",
+    "text": "冲击波来了！",
+    "durationMs": 2110
+  },
+  "ru0_last": {
+    "spoken": "Не бросайте нас!",
+    "text": "别丢下我们！",
+    "durationMs": 2110
+  },
+  "ru1_alarm": {
+    "spoken": "Всем боевая тревога!",
+    "text": "全舰队战斗警报！",
+    "durationMs": 2100
+  },
+  "ru1_flag": {
+    "spoken": "Полярный день, ответьте!",
+    "text": "极昼号，请回答！",
+    "durationMs": 2040
+  },
+  "ru1_carrier": {
+    "spoken": "Авианосец подбит!",
+    "text": "航母被击中了！",
+    "durationMs": 2040
+  },
+  "ru1_burst": {
+    "spoken": "Выйти из строя! Живо!",
+    "text": "脱离队列！快！",
+    "durationMs": 2060
+  },
+  "ru1_split": {
+    "spoken": "Цель разделилась!",
+    "text": "目标分裂了！",
+    "durationMs": 1920
+  },
+  "ru1_immune": {
+    "spoken": "Попали! Без толку!",
+    "text": "打中了！没用！",
+    "durationMs": 2050
+  },
+  "ru1_watch": {
+    "spoken": "Уходите с курса!",
+    "text": "避开它的航线！",
+    "durationMs": 1890
+  },
+  "ru1_half": {
+    "spoken": "Половины флота уже нет!",
+    "text": "半支舰队已经没了！",
+    "durationMs": 2070
+  },
+  "ru1_return": {
+    "spoken": "Он развернулся!",
+    "text": "它掉头了！",
+    "durationMs": 1880
+  },
+  "ru1_thin": {
+    "spoken": "Кто остался? Приём!",
+    "text": "谁还在？请回答！",
+    "durationMs": 1825
+  },
+  "ru1_support": {
+    "spoken": "Транспорт уничтожен!",
+    "text": "运输舰被毁！",
+    "durationMs": 1845
+  },
+  "ru1_speed": {
+    "spoken": "Цель набирает скорость!",
+    "text": "目标正在加速！",
+    "durationMs": 1925
+  },
+  "uk0_breach": {
+    "spoken": "It's gone straight through!",
+    "text": "它直接穿过去了！",
+    "durationMs": 1855
+  },
+  "uk0_seal": {
+    "spoken": "Shut the bulkhead doors!",
+    "text": "把隔舱门关上！",
+    "durationMs": 2070
+  },
+  "uk0_air": {
+    "spoken": "We're losing pressure!",
+    "text": "舱压正在下降！",
+    "durationMs": 2010
+  },
+  "uk0_fire": {
+    "spoken": "Fire below decks!",
+    "text": "下层甲板起火！",
+    "durationMs": 2000
+  },
+  "uk0_cut": {
+    "spoken": "The hull's splitting open!",
+    "text": "船体裂开了！",
+    "durationMs": 2030
+  },
+  "uk0_power": {
+    "spoken": "We've lost all power!",
+    "text": "电力全部中断！",
+    "durationMs": 1960
+  },
+  "uk0_mayday": {
+    "spoken": "Mayday! Can you hear me?",
+    "text": "求救！听得见吗？",
+    "durationMs": 1955
+  },
+  "uk0_debris": {
+    "spoken": "Mind the wreckage!",
+    "text": "避开残骸！",
+    "durationMs": 1905
+  },
+  "uk0_abandon": {
+    "spoken": "Get to the escape pods!",
+    "text": "快进逃生舱！",
+    "durationMs": 1950
+  },
+  "uk0_again": {
+    "spoken": "There's another one!",
+    "text": "还有一个！",
+    "durationMs": 1990
+  },
+  "uk0_pulse": {
+    "spoken": "Brace for the shock wave!",
+    "text": "准备承受冲击波！",
+    "durationMs": 1785
+  },
+  "uk0_last": {
+    "spoken": "Please, stay on the line!",
+    "text": "求你了，别挂断！",
+    "durationMs": 2000
+  },
+  "uk1_alarm": {
+    "spoken": "Action stations!",
+    "text": "各就战位！",
+    "durationMs": 1970
+  },
+  "uk1_flag": {
+    "spoken": "Crown, this is escort. Respond!",
+    "text": "王冠号，这里是护航舰，请回答！",
+    "durationMs": 2060
+  },
+  "uk1_carrier": {
+    "spoken": "Our carrier's been hit!",
+    "text": "我方航母中弹！",
+    "durationMs": 2040
+  },
+  "uk1_burst": {
+    "spoken": "Scatter! Break the line!",
+    "text": "散开！脱离纵列！",
+    "durationMs": 1835
+  },
+  "uk1_split": {
+    "spoken": "It's split!",
+    "text": "它分裂了！",
+    "durationMs": 1050
+  },
+  "uk1_immune": {
+    "spoken": "A clean hit. Nothing!",
+    "text": "正中目标，没用！",
+    "durationMs": 1915
+  },
+  "uk1_watch": {
+    "spoken": "Clear its path! Quickly!",
+    "text": "让开航线！快！",
+    "durationMs": 1745
+  },
+  "uk1_half": {
+    "spoken": "Half our fleet's gone!",
+    "text": "舰队损失过半！",
+    "durationMs": 1950
+  },
+  "uk1_return": {
+    "spoken": "It's doubled back!",
+    "text": "它折返了！",
+    "durationMs": 1730
+  },
+  "uk1_thin": {
+    "spoken": "All survivors, report in!",
+    "text": "幸存各舰，报到！",
+    "durationMs": 2040
+  },
+  "uk1_support": {
+    "spoken": "Supply vessel destroyed!",
+    "text": "补给舰被毁！",
+    "durationMs": 1990
+  },
+  "uk1_speed": {
+    "spoken": "It's accelerating!",
+    "text": "它在加速！",
+    "durationMs": 1945
+  },
+  "fr0_breach": {
+    "spoken": "Ça nous a traversés !",
+    "text": "它穿透了我们！",
+    "durationMs": 1955
+  },
+  "fr0_seal": {
+    "spoken": "Fermez les sas ! Vite !",
+    "text": "关气闸！快！",
+    "durationMs": 1755
+  },
+  "fr0_air": {
+    "spoken": "On perd de l'air !",
+    "text": "我们在漏气！",
+    "durationMs": 1715
+  },
+  "fr0_fire": {
+    "spoken": "Le pont est en feu !",
+    "text": "甲板着火了！",
+    "durationMs": 1775
+  },
+  "fr0_cut": {
+    "spoken": "La coque se déchire !",
+    "text": "舰体正在撕裂！",
+    "durationMs": 1725
+  },
+  "fr0_power": {
+    "spoken": "On n'a plus de courant !",
+    "text": "我们断电了！",
+    "durationMs": 1735
+  },
+  "fr0_mayday": {
+    "spoken": "Au secours ! Vous m'entendez ?",
+    "text": "求救！能听见我吗？",
+    "durationMs": 1745
+  },
+  "fr0_debris": {
+    "spoken": "Attention aux débris !",
+    "text": "当心碎片！",
+    "durationMs": 1815
+  },
+  "fr0_abandon": {
+    "spoken": "Évacuez le vaisseau !",
+    "text": "撤离舰船！",
+    "durationMs": 1935
+  },
+  "fr0_again": {
+    "spoken": "En voilà un autre !",
+    "text": "又来一个！",
+    "durationMs": 1715
+  },
+  "fr0_pulse": {
+    "spoken": "L'onde de choc ! Accrochez-vous !",
+    "text": "冲击波！抓紧！",
+    "durationMs": 1965
+  },
+  "fr0_last": {
+    "spoken": "Ne coupez pas ! Je suis là !",
+    "text": "别挂断！我还在！",
+    "durationMs": 2015
+  },
+  "fr1_alarm": {
+    "spoken": "À tous, alerte générale !",
+    "text": "全舰队警报！",
+    "durationMs": 1665
+  },
+  "fr1_flag": {
+    "spoken": "Aurore, répondez !",
+    "text": "晨曦号，请回答！",
+    "durationMs": 1375
+  },
+  "fr1_carrier": {
+    "spoken": "Le porte-avions est touché !",
+    "text": "航母中弹！",
+    "durationMs": 1665
+  },
+  "fr1_burst": {
+    "spoken": "Dispersez-vous ! Vite !",
+    "text": "散开！快！",
+    "durationMs": 1575
+  },
+  "fr1_split": {
+    "spoken": "La cible se divise !",
+    "text": "目标分裂了！",
+    "durationMs": 1745
+  },
+  "fr1_immune": {
+    "spoken": "Touché ! Aucun effet !",
+    "text": "命中！无效！",
+    "durationMs": 1485
+  },
+  "fr1_watch": {
+    "spoken": "Dégagez la trajectoire !",
+    "text": "让开它的航线！",
+    "durationMs": 2080
+  },
+  "fr1_half": {
+    "spoken": "On a perdu la moitié de la flotte !",
+    "text": "舰队已损失一半！",
+    "durationMs": 1910
+  },
+  "fr1_return": {
+    "spoken": "Il fait demi-tour !",
+    "text": "它掉头了！",
+    "durationMs": 1715
+  },
+  "fr1_thin": {
+    "spoken": "Qui peut encore répondre ?",
+    "text": "还有谁能回答？",
+    "durationMs": 1735
+  },
+  "fr1_support": {
+    "spoken": "Le ravitailleur a explosé !",
+    "text": "补给舰爆炸了！",
+    "durationMs": 2030
+  },
+  "fr1_speed": {
+    "spoken": "La cible accélère !",
+    "text": "目标正在加速！",
+    "durationMs": 1825
+  },
+  "cn1_cruiser": {
+    "spoken": "巡洋舰被打穿了！",
+    "text": "巡洋舰被打穿了！",
+    "durationMs": 1565
+  },
+  "cn1_carrierLost": {
+    "spoken": "天山号，请回答！",
+    "text": "天山号，请回答！",
+    "durationMs": 1605
+  },
+  "cn1_leader": {
+    "spoken": "我接替指挥，跟紧我。",
+    "text": "我接替指挥，跟紧我。",
+    "durationMs": 1735
+  },
+  "cn1_quiet": {
+    "spoken": "安静！我听见呼救了。",
+    "text": "安静！我听见呼救了。",
+    "durationMs": 1705
+  },
+  "cn1_ships": {
+    "spoken": "还剩十艘，集合！",
+    "text": "还剩十艘，集合！",
+    "durationMs": 1615
+  },
+  "cn1_alone": {
+    "spoken": "就剩我们一艘了。",
+    "text": "就剩我们一艘了。",
+    "durationMs": 1585
+  },
+  "cn1_gone": {
+    "spoken": "昆仑号，听得见吗？",
+    "text": "昆仑号，听得见吗？",
+    "durationMs": 1615
+  },
+  "cn1_final": {
+    "spoken": "这是最后一次通话了。",
+    "text": "这是最后一次通话了。",
+    "durationMs": 2090
+  },
+  "us1_cruiser": {
+    "spoken": "Cruiser down. No signal.",
+    "text": "巡洋舰被毁，信号消失。",
+    "durationMs": 1845
+  },
+  "us1_carrierLost": {
+    "spoken": "Flight deck's gone. Divert.",
+    "text": "甲板没了，改降别处。",
+    "durationMs": 1815
+  },
+  "us1_recover": {
+    "spoken": "Track those escape pods.",
+    "text": "追踪那些救生舱。",
+    "durationMs": 2010
+  },
+  "us1_leader": {
+    "spoken": "Taking command. Follow me.",
+    "text": "我接手指挥，跟我来。",
+    "durationMs": 1535
+  },
+  "us1_quiet": {
+    "spoken": "Quiet. I hear a beacon.",
+    "text": "安静，我听到信标了。",
+    "durationMs": 1365
+  },
+  "us1_ships": {
+    "spoken": "Ten ships left. Stay close.",
+    "text": "还剩十艘，别走散。",
+    "durationMs": 1935
+  },
+  "us1_alone": {
+    "spoken": "We're the last ship left.",
+    "text": "只剩我们这艘了。",
+    "durationMs": 2010
+  },
+  "us1_gone": {
+    "spoken": "Far Star? Come on, answer.",
+    "text": "远星号？回个话啊。",
+    "durationMs": 1685
+  },
+  "us1_ready": {
+    "spoken": "All batteries, fire.",
+    "text": "全炮开火。",
+    "durationMs": 1515
+  },
+  "ru1_cruiser": {
+    "spoken": "Мы потеряли крейсер.",
+    "text": "我们失去了一艘巡洋舰。",
+    "durationMs": 1815
+  },
+  "ru1_carrierLost": {
+    "spoken": "Палуба разрушена.",
+    "text": "飞行甲板被毁。",
+    "durationMs": 1815
+  },
+  "ru1_recover": {
+    "spoken": "Ищите спасательные капсулы.",
+    "text": "搜索救生舱。",
+    "durationMs": 2110
+  },
+  "ru1_leader": {
+    "spoken": "Беру командование на себя.",
+    "text": "现在由我接替指挥。",
+    "durationMs": 2110
+  },
+  "ru1_quiet": {
+    "spoken": "Тише. Слышу сигнал.",
+    "text": "安静，我听见信号了。",
+    "durationMs": 1575
+  },
+  "ru1_ships": {
+    "spoken": "Осталось десять кораблей.",
+    "text": "还剩十艘船。",
+    "durationMs": 2040
+  },
+  "ru1_alone": {
+    "spoken": "Мы остались одни.",
+    "text": "只剩我们了。",
+    "durationMs": 2040
+  },
+  "ru1_gone": {
+    "spoken": "Полярный день, вы где?",
+    "text": "极昼号，你们在哪？",
+    "durationMs": 1835
+  },
+  "ru1_ready": {
+    "spoken": "Открыть огонь!",
+    "text": "开火！",
+    "durationMs": 1655
+  },
+  "ru1_final": {
+    "spoken": "Прощайте, ребята.",
+    "text": "再见了，伙计们。",
+    "durationMs": 1955
+  },
+  "uk1_cruiser": {
+    "spoken": "The cruiser's broken up.",
+    "text": "巡洋舰解体了。",
+    "durationMs": 1635
+  },
+  "uk1_carrierLost": {
+    "spoken": "We've lost the flight deck.",
+    "text": "飞行甲板没了。",
+    "durationMs": 1855
+  },
+  "uk1_recover": {
+    "spoken": "Mark the pods for rescue.",
+    "text": "标记救生舱，准备救援。",
+    "durationMs": 1805
+  },
+  "uk1_leader": {
+    "spoken": "I'll take command. Fall in.",
+    "text": "由我指挥，跟上。",
+    "durationMs": 1585
+  },
+  "uk1_quiet": {
+    "spoken": "Quiet. Someone's calling.",
+    "text": "安静，有人在呼救。",
+    "durationMs": 1525
+  },
+  "uk1_ships": {
+    "spoken": "Ten ships left. That's all.",
+    "text": "就剩十艘了。",
+    "durationMs": 1575
+  },
+  "uk1_alone": {
+    "spoken": "We're the only ship left.",
+    "text": "只剩我们这一艘了。",
+    "durationMs": 1785
+  },
+  "uk1_gone": {
+    "spoken": "Crown, are you still there?",
+    "text": "王冠号，你们还在吗？",
+    "durationMs": 1515
+  },
+  "uk1_ready": {
+    "spoken": "All guns, open fire!",
+    "text": "全炮开火！",
+    "durationMs": 1825
+  },
+  "uk1_final": {
+    "spoken": "It's been an honour.",
+    "text": "能与你们共事，我很荣幸。",
+    "durationMs": 1745
+  },
+  "fr1_cruiser": {
+    "spoken": "On a perdu le croiseur.",
+    "text": "巡洋舰被毁了。",
+    "durationMs": 2030
+  },
+  "fr1_carrierLost": {
+    "spoken": "Le pont d'envol est détruit.",
+    "text": "飞行甲板被摧毁。",
+    "durationMs": 2050
+  },
+  "fr1_recover": {
+    "spoken": "Repérez les capsules.",
+    "text": "定位救生舱。",
+    "durationMs": 2040
+  },
+  "fr1_leader": {
+    "spoken": "Je prends le commandement.",
+    "text": "我来接替指挥。",
+    "durationMs": 2000
+  },
+  "fr1_quiet": {
+    "spoken": "Silence. Quelqu'un appelle.",
+    "text": "安静，有人在呼叫。",
+    "durationMs": 1665
+  },
+  "fr1_ships": {
+    "spoken": "Plus que dix vaisseaux.",
+    "text": "只剩十艘舰了。",
+    "durationMs": 2060
+  },
+  "fr1_alone": {
+    "spoken": "Il ne reste que nous.",
+    "text": "只剩我们了。",
+    "durationMs": 1950
+  },
+  "fr1_gone": {
+    "spoken": "Aurore, vous êtes là ?",
+    "text": "晨曦号，还在吗？",
+    "durationMs": 1705
+  },
+  "fr1_ready": {
+    "spoken": "Feu !",
+    "text": "开火！",
+    "durationMs": 990
+  },
+  "fr1_final": {
+    "spoken": "Adieu, mes amis.",
+    "text": "永别了，朋友们。",
+    "durationMs": 1945
+  },
+  "hq_loss_cn": {
+    "spoken": "昆仑号解体。",
+    "text": "昆仑号解体。",
+    "durationMs": 1290
+  },
+  "hq_loss_us": {
+    "spoken": "远星号，失去联系。",
+    "text": "远星号，失去联系。",
+    "durationMs": 1990
+  },
+  "hq_loss_ru": {
+    "spoken": "极昼，失去联系。",
+    "text": "极昼，失去联系。",
+    "durationMs": 1530
+  },
+  "hq_loss_uk": {
+    "spoken": "王冠号，已断成两截。",
+    "text": "王冠号，已断成两截。",
+    "durationMs": 1950
+  },
+  "hq_loss_fr": {
+    "spoken": "晨曦号失去联系。",
+    "text": "晨曦号失去联系。",
+    "durationMs": 1920
+  },
+  "hq_second": {
+    "spoken": "又少了一艘旗舰。",
+    "text": "又少了一艘旗舰。",
+    "durationMs": 1950
+  },
+  "hq_third": {
+    "spoken": "三艘旗舰，都没了。",
+    "text": "三艘旗舰，都没了。",
+    "durationMs": 2080
+  },
+  "hq_fourth": {
+    "spoken": "只剩一艘旗舰。",
+    "text": "只剩一艘旗舰。",
+    "durationMs": 1890
+  },
+  "hq_fifth": {
+    "spoken": "五艘旗舰，全部失联。",
+    "text": "五艘旗舰，全部失联。",
+    "durationMs": 2280
+  },
+  "hq_relay": {
+    "spoken": "各编队自行指挥！",
+    "text": "各编队自行指挥！",
+    "durationMs": 1940
+  },
+  "hq_jets": {
+    "spoken": "各机注意，母舰没了！",
+    "text": "各机注意，母舰没了！",
+    "durationMs": 1765
+  },
+  "hq_carriers": {
+    "spoken": "所有飞行甲板都没了。",
+    "text": "所有飞行甲板都没了。",
+    "durationMs": 1985
+  },
+  "hq_out_cn": {
+    "spoken": "昆仑编队，全队失联。",
+    "text": "昆仑编队，全队失联。",
+    "durationMs": 1955
+  },
+  "hq_out_us": {
+    "spoken": "远星编队，无人应答。",
+    "text": "远星编队，无人应答。",
+    "durationMs": 1795
+  },
+  "hq_out_ru": {
+    "spoken": "极昼编队，失去联系。",
+    "text": "极昼编队，失去联系。",
+    "durationMs": 1805
+  },
+  "hq_out_uk": {
+    "spoken": "王冠编队，全队失联。",
+    "text": "王冠编队，全队失联。",
+    "durationMs": 1910
+  },
+  "hq_out_fr": {
+    "spoken": "晨曦编队，没有回应。",
+    "text": "晨曦编队，没有回应。",
+    "durationMs": 1705
+  },
+  "hq_ten": {
+    "spoken": "战损报告，已损失十艘。",
+    "text": "战损报告，已损失十艘。",
+    "durationMs": 1970
+  },
+  "hq_fifty": {
+    "spoken": "五十艘，都是我们的船。",
+    "text": "五十艘，都是我们的船。",
+    "durationMs": 1835
+  },
+  "hq_hundred": {
+    "spoken": "已有一百艘被击沉。",
+    "text": "已有一百艘被击沉。",
+    "durationMs": 1875
+  },
+  "hq_half": {
+    "spoken": "我们失去了一半的船。",
+    "text": "我们失去了一半的船。",
+    "durationMs": 1970
+  },
+  "hq_two": {
+    "spoken": "两百艘，都没了。",
+    "text": "两百艘，都没了。",
+    "durationMs": 1425
+  },
+  "hq_fiftyLeft": {
+    "spoken": "全线只剩五十艘了！",
+    "text": "全线只剩五十艘了！",
+    "durationMs": 2020
+  },
+  "hq_tenLeft": {
+    "spoken": "只剩最后十艘。",
+    "text": "只剩最后十艘。",
+    "durationMs": 1805
+  },
+  "hq_oneLeft": {
+    "spoken": "还有一艘。你听得见吗？",
+    "text": "还有一艘。你听得见吗？",
+    "durationMs": 1755
+  }
+}

@@ -1,0 +1,31 @@
+#afterAction {
+ position:absolute;left:71.5%;bottom:calc(19% + 130px);transform:translateX(-50%);width:clamp(352px,30vw,490px);
+ font-size:clamp(12px,.97vw,16px);font-variant-numeric:tabular-nums;letter-spacing:.09em;
+ padding:1.24em 1.4em 1em;color:#ddeaff;background:linear-gradient(110deg,#061629f5,#010b18cc);
+ text-shadow:0 1px 3px #020713;border-top:1px solid #abd3e66b
+}
+#afterAction.final{bottom:50%;transform:translate(-50%,50%)}
+#afterAction header{display:flex;justify-content:space-between;align-items:center;font-weight:450;font-size:1.18em;letter-spacing:.22em}
+#afterAction header b{color:#80efe4;font-size:.8em;font-weight:500;letter-spacing:.13em}
+#afterAction header b:before{content:'';display:inline-block;width:.42em;height:.42em;border-radius:50%;background:currentColor;box-shadow:0 0 .8em currentColor;vertical-align:.16em;margin-right:.6em}
+#afterAction table{border-collapse:collapse;width:100%;line-height:2.06;margin:.7em 0}
+#afterAction td,#afterAction th{padding:0;font-weight:400;text-align:right;white-space:nowrap}
+#afterAction tr{border-bottom:1px solid #b0dcf322}
+#afterAction th:first-child,#afterAction th:nth-child(2),#afterAction td:nth-child(2){text-align:left}
+#afterAction td:nth-child(2){color:#b5cad9;font-size:.94em}
+#afterAction th:nth-last-child(-n+3){min-width:3.6em}
+#afterAction tbody th:before{content:'';display:inline-block;width:.26em;height:.86em;margin-right:.76em;vertical-align:-.03em;background:var(--ink)}
+#afterAction tbody tr:last-child{background:#4282a512}
+#afterAction td:nth-child(4){color:#a9ecea}
+#afterAction thead,#afterAction footer{font-size:.89em;color:#a4bfd3;line-height:2}
+@media(max-width:1110px){#afterAction{left:74%;width:310px;font-size:12px}}
+@media(max-height:740px){#afterAction{bottom:calc(19% + 116px);padding:.95em 1.28em;font-size:12px}#afterAction table{line-height:1.85}}
+@media(max-height:650px){#afterAction{bottom:calc(19% + 100px)}}
+@media(max-width:900px){#afterAction{left:77%;width:285px;font-size:11px;letter-spacing:.05em}}
+@media(max-height:530px){#afterAction{font-size:11px;bottom:calc(19% + 87px)}}
+@media(max-height:445px),(max-width:780px){#afterAction{display:none}}
+@media(min-height:1100px){#afterAction{bottom:calc(19% + 166px);font-size:17px}}
+/* 和短窗口形态栏同宽同轴。结算没有形态栏，沿用原布局。 */
+@media (min-width:781px) and (max-height:520px) {
+  #afterAction:not(.final) { left:74%; width:clamp(300px,36vw,360px) }
+}

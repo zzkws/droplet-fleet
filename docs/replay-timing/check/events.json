@@ -1,0 +1,171 @@
+{
+  "totalContacts": 102,
+  "rounds17": [
+    {
+      "shot": 2.191633333333333,
+      "contact": 2.6340908101425544,
+      "rank": 2
+    },
+    {
+      "shot": 2.425033333333336,
+      "contact": 2.781568191054966,
+      "rank": 4
+    },
+    {
+      "shot": 5.3248333333333715,
+      "contact": 5.520816093995874,
+      "rank": 31
+    },
+    {
+      "shot": 5.558133333333372,
+      "contact": 5.696553701711675,
+      "rank": 36
+    }
+  ],
+  "rounds18": [
+    {
+      "shot": 2.78328333333334,
+      "contact": 3.2527278978051264,
+      "rank": 12
+    },
+    {
+      "shot": 3.024933333333342,
+      "contact": 3.408906242431505,
+      "rank": 16
+    },
+    {
+      "shot": 6.116483333333375,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 6.349783333333372,
+      "contact": 6.496059363480861,
+      "rank": 48
+    },
+    {
+      "shot": 7.841433333333344,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 8.124733333333344,
+      "contact": 8.242129164287679,
+      "rank": 61
+    },
+    {
+      "shot": 21.0409333333333,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 21.374233333333287,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 23.532483333333303,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 23.7740333333333,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 27.415683333333256,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 27.64898333333325,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 44.531683333332886,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 44.79828333333287,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 47.806433333332805,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 48.03973333333279,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 51.20633333333263,
+      "contact": null,
+      "rank": null
+    },
+    {
+      "shot": 51.43963333333262,
+      "contact": null,
+      "rank": null
+    }
+  ],
+  "timeline18": [
+    {
+      "event": "launch",
+      "time": 1.775033333333331
+    },
+    {
+      "event": "landed",
+      "time": 15.82443333333335
+    },
+    {
+      "event": "launch",
+      "time": 20.040833333333296
+    },
+    {
+      "event": "landed",
+      "time": 38.63178333333312
+    },
+    {
+      "event": "launch",
+      "time": 42.84003333333294
+    },
+    {
+      "event": "landed",
+      "time": 61.3059333333322
+    },
+    {
+      "event": "lost",
+      "time": 61.60593333333218
+    }
+  ],
+  "poses18": [
+    {
+      "time": 61.2975833333322,
+      "phase": "land"
+    },
+    {
+      "time": 61.3393333333322,
+      "phase": "standby"
+    }
+  ],
+  "collisions": [
+    {
+      "id": 316,
+      "time": 6.230782668739589
+    },
+    {
+      "id": 102,
+      "time": 61.599254995967264
+    }
+  ],
+  "pathWindow": [
+    61.59758333333218,
+    61.60593333333218
+  ]
+}

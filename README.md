@@ -26,6 +26,8 @@ Pilot one mirrored probe through 300 warships, then replay the battle from a pur
 | --- | --- |
 | ![舰载机弹射后飞向舰群](docs/intercept.jpg) | ![火力被水滴弹开](docs/intercept-fire.jpg) |
 
+**回放实测**　18 号机停稳后，母舰在 293 毫秒时被击中，战机在 300 毫秒时记录失联。[双机位图解与复核脚本](docs/replay-timing/README.md) · [B 站 60 秒实机回放](https://www.bilibili.com/video/BV16J2MzsE6L/)
+
 ## 本地构建
 
 安装 Node.js 22 或更高版本和 npm。仓库带有全部运行资源，无需另行申请服务密钥、下载模型或启动服务器。

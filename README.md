@@ -1,10 +1,18 @@
-# 水滴 · 五国舰阵
+# 水滴 · 五国舰阵 / Waterdrop — One vs 300
 
-[立即游玩](https://droplet-fleet.zzkws.chatgpt.site/?play) · [实机短片《最后的呼叫》](https://droplet-fleet.zzkws.chatgpt.site/preview.html#last-call) · [中文操作说明](操作说明.md) · [开发笔记](制作与复测.md) · [测试记录](交付实测.md)
+[电脑免费游玩](https://droplet-fleet.zzkws.chatgpt.site/?utm_source=github&utm_medium=referral&utm_campaign=wd_m1&utm_content=readme) · [实机短片《最后的呼叫》](https://droplet-fleet.zzkws.chatgpt.site/preview#last-call) · [中文操作说明](操作说明.md) · [开发笔记](制作与复测.md) · [测试记录](交付实测.md)
 
 驾驶一枚长 3.5 米的镜面探测器，迎击地球轨道上的 300 艘战舰。你可以穿透整列巨舰、骤然折返，也可以停在航母甲板外，等第一架截击机弹射升空。五支编队都会试图阻止你。命中水滴的炮火只在镜面闪一下。
 
 ![水滴掠过地球上空，右侧是银色探测器](docs/menu.jpg)
+
+**[Play free in a desktop browser](https://droplet-fleet.zzkws.chatgpt.site/?utm_source=github&utm_medium=referral&utm_campaign=wd_m1&utm_content=readme&lang=en) · [30-second guide and screenshots](https://droplet-fleet.zzkws.chatgpt.site/press)**
+
+Pilot one mirrored probe through 300 warships, then replay the battle from a pursuing fighter’s camera. No install or account needed. Use a keyboard and mouse with WebGPU or WebGL 2. The game interface is in Simplified Chinese.
+
+- Click the pale blue **进入舰阵** button. Tap **Space** for your first hit. Press **Q** to face the nearest ship, then tap **Space** again.
+- For ten ships in one pass, start a fresh run, press **7** and hold **Shift** without turning. Hold the right mouse button to trace a route through up to eight targets.
+- **I** toggles autopilot. **Esc** pauses. For reduced flashes, open **设置**. The game includes fast motion and AI-synthesized radio voices.
 
 ## 第一局
 

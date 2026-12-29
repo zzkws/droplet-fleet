@@ -1,6 +1,6 @@
 # 水滴 · 五国舰阵 / Waterdrop — One vs 300
 
-[电脑免费游玩](https://droplet-fleet.zzkws.chatgpt.site/?utm_source=github&utm_medium=referral&utm_campaign=wd_m1&utm_content=readme) · [实机短片《最后的呼叫》](https://droplet-fleet.zzkws.chatgpt.site/preview#last-call) · [中文操作说明](操作说明.md) · [开发笔记](制作与复测.md) · [测试记录](交付实测.md)
+[电脑浏览器免费玩](https://droplet-fleet.zzkws.chatgpt.site/?utm_source=github&utm_medium=referral&utm_campaign=wd_m1&utm_content=readme) · [手机看 19 秒双机位](https://droplet-fleet.zzkws.chatgpt.site/shorts-zh?utm_source=github&utm_medium=referral&utm_campaign=wd_m1&utm_content=short17) · [中文操作说明](操作说明.md) · [开发笔记](制作与复测.md) · [测试记录](交付实测.md)
 
 驾驶一枚长 3.5 米的镜面探测器，迎击地球轨道上的 300 艘战舰。你可以穿透整列巨舰、骤然折返，也可以停在航母甲板外，等第一架截击机弹射升空。五支编队都会试图阻止你。命中水滴的炮火只在镜面闪一下。
 
@@ -16,7 +16,15 @@ Pilot one mirrored probe through 300 warships, then replay the battle from a pur
 
 ## 第一局
 
-使用桌面浏览器和键鼠。打开「新手试飞」学习操作，或点「进入舰阵」直接掌舵。开场处于悬停状态。鼠标拖动或方向键改变航向，W / S 调速，空格冲刺，X 急停，Z 直角转向，R 掉头。按 F 关闭追击辅助后可以瞄准两舰之间的空隙。画面有快速运动与短促闪光，可在设置中降低闪光、关闭特写和语音。
+**电脑键鼠**　网页完整版免费，免安装、免注册。点「进入舰阵」，保持开场朝向，轻按一次空格。看到剩余 299 艘后按 Q 指向最近的舰，再点空格。
+
+**手机看回放**　先看 B 站短片[《四发全中，谁先坠毁？》](https://www.bilibili.com/video/BV1tU2gzVEuh/)。上半屏看水滴，下半屏看 17 号机。再试试在[第 11 艘](https://droplet-fleet.zzkws.chatgpt.site/shorts-11#chain)找出连击差别，在[第 39 步](https://droplet-fleet.zzkws.chatgpt.site/shorts-39#order)看两艘舰的命中顺序。也可以看[实机短片《最后的呼叫》](https://droplet-fleet.zzkws.chatgpt.site/preview#last-call)。
+
+**画一张航迹卡**　[选中一艘舰，保存战斗路线图](https://droplet-fleet.zzkws.chatgpt.site/route-zh?utm_source=github&utm_medium=referral&utm_campaign=wd_m1&utm_content=route)。可以先试内置示例。第 158 艘是美方 143 号舰。自己的 `.wdr` 文件只在当前浏览器读取，无需上传。
+
+## 操作与回放
+
+打开「新手试飞」学习操作，或点「进入舰阵」直接掌舵。开场处于悬停状态。鼠标拖动或方向键改变航向，W / S 调速，空格冲刺，X 急停，Z 直角转向，R 掉头。按 F 关闭追击辅助后可以瞄准两舰之间的空隙。画面有快速运动与短促闪光，可在设置中降低闪光、关闭特写和语音。
 
 - 1 至 5 选择中、美、俄、英、法各队的目标。Q 指向最近舰，E 切到另一艘，按住右键划线指定贯穿路线。所有舰型和作战设定均为虚构。
 - 选择「航母迎击」跟随美方 VX-31 离舰。V 在跟机与水滴之间切换，J 瞄准截击机，O 观察战区。I 可交给演示程序或接回操控，托管局单独统计。

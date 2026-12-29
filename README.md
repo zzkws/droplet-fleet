@@ -26,6 +26,8 @@ Pilot one mirrored probe through 300 warships, then replay the battle from a pur
 | --- | --- |
 | ![舰载机弹射后飞向舰群](docs/intercept.jpg) | ![火力被水滴弹开](docs/intercept-fire.jpg) |
 
+**玩法实验**　[同样击破第 11 艘，为什么一局 ×1，另一局 ×11？](https://droplet-fleet.zzkws.chatgpt.site/combo-zh?utm_source=github&utm_medium=referral&utm_campaign=wd_m1&utm_content=combo) 看 28 秒实机，拖动时间尺试一试。再用摄影模式[逐步复查 4.21 毫秒内的两次击破](docs/tide/README.md)，附实机采样表和复算脚本。
+
 **回放实测**　18 号机停稳后，母舰在 293 毫秒时被击中，战机在 300 毫秒时记录失联。[双机位图解与复核脚本](docs/replay-timing/README.md) · [B 站 60 秒实机回放](https://www.bilibili.com/video/BV16J2MzsE6L/)
 
 ## 本地构建

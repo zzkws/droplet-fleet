@@ -2,6 +2,10 @@
 
 把游戏画质调低，「潮汐」的冲击波就少了一圈紫光。会少打一次吗？我们把两局停在同一刻，逐步往前走。这次定格后的第 38 步还剩 297 艘，**再按一次句号，两边都跳到了 295**。
 
+[点一下，对比第 38 和 39 步](https://droplet-fleet.zzkws.chatgpt.site/tide-zh?utm_source=github&utm_medium=referral&utm_campaign=wd_m1&utm_content=step_docs) · [从 44.5 秒看两档画质的实机](https://droplet-fleet.zzkws.chatgpt.site/tide-zh?utm_source=github&utm_medium=referral&utm_campaign=wd_m1&utm_content=step_film#film-double)
+
+手机上可以点右下角放大，分别找 105 和 102 号舰。页面切换的是本次录制的两帧，想自己控制水滴请用电脑。视频含快速运动和闪光，点播放后载入。
+
 ## 先试一次
 
 1. 用电脑打开[《水滴·五国舰阵》](https://droplet-fleet.zzkws.chatgpt.site/?utm_source=github&utm_medium=referral&utm_campaign=wd_m1&utm_content=tide)，在「设置」里把画质调到「中」，开启「贯穿特写」。画面有快速运动和短暂闪光。
